@@ -16,14 +16,14 @@ import { App } from '$lib/States.svelte';
 import { setsEqual } from '../funcs';
 
 export async function renameUser(u: User, nameNew: string): Promise<User> {
-	const path = `${API_URL_USER}/${u.id}/rename/${nameNew}`;
+	const path = `${API_URL_USER}/${u.id}/rename/${encodeURIComponent(nameNew)}`;
 	const { user } = await apiPost<ApiUser>(path, undefined);
 	debug('Renamed User from "' + u.name + '" to "' + nameNew + '"');
 	return user;
 }
 
 export async function renameNode(n: Node, nameNew: string): Promise<Node> {
-	const path = `${API_URL_NODE}/${n.id}/rename/${nameNew}`;
+	const path = `${API_URL_NODE}/${n.id}/rename/${encodeURIComponent(nameNew)}`;
 	const { node } = await apiPost<ApiNode>(path, undefined);
 	debug('Renamed Node from "' + n.givenName + '" to "' + nameNew + '"');
 	return node;

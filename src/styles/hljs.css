@@ -1,0 +1,52 @@
+/* Theme-aware highlight.js styles driven by DESIGN.md CSS tokens */
+.hljs {
+	display: block;
+	overflow-x: auto;
+	background: var(--hs-bg-mute);
+	color: var(--hs-fg);
+}
+
+.hljs-comment,
+.hljs-quote {
+	color: var(--hs-faint);
+	font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst,
+.hljs-attr {
+	color: var(--hs-accent);
+	font-weight: 500;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+	color: var(--hs-ok);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+	color: var(--hs-warn);
+}
+
+.hljs-deletion,
+.hljs-regexp,
+.hljs-symbol,
+.hljs-bullet {
+	color: var(--hs-bad);
+}
+
+.hljs-meta,
+.hljs-built_in,
+.hljs-builtin-name {
+	color: var(--hs-muted);
+}
+
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }

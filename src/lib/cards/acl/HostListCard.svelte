@@ -106,20 +106,20 @@
 </script>
 
 <div
-	class="card p-4 variant-filled-warning text-center {popupShow ? '' : 'invisible'}"
+	class="card p-4 hs-acl-warn-pop text-center {popupShow ? '' : 'invisible'}"
 	data-popup="popupHover-host-{hostName}"
 >
 	<p>{$_('cards.hostRenameWarning', { values: { hostName } })}</p>
-	<div class="arrow variant-filled-warning"></div>
+	<div class="arrow hs-acl-warn-pop"></div>
 </div>
 
 <div
-	class="card py-3 px-4 grid grid-cols-12 backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md"
+	class="hs-acl-card grid grid-cols-12"
 >
 	<div class="col-span-4 text-wrap hyphens-auto flex flex-row">
 		{#if userNames.includes(hostName)}
 		<button
-			class="btn p-1 btn-icon variant-soft-error w-6 h-6 [&>*]:pointer-events-none"
+			class="btn p-1 btn-icon hs-acl-del-btn w-6 h-6 [&>*]:pointer-events-none"
 			use:popup={popupInfo}
 			onmouseenter={handleMouseEnter}
 			onmouseleave={handleMouseLeave}
@@ -140,7 +140,7 @@
 			bind:value={host.cidr}
 			bind:valueNew={hostCIDRNew}
 			submit={() => { host.cidr = hostCIDRNew; return true }}
-			classes="text-sm font-mono rounded-md text-primary-500 dark:text-primary-300"
+			classes="hs-acl-card-accent rounded-md"
 			showRenameIcon={false}
 		/>
 	</div>

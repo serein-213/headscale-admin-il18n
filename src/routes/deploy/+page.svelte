@@ -22,7 +22,7 @@
 
 	function createFilter(user_id: string) {
 		return (pak: PreAuthKey) => {
-			return pak.user.id === user_id && !(pak.used && !pak.reusable) && !isExpired(pak.expiration);
+			return !pak.key.includes('*') && pak.user.id === user_id && !(pak.used && !pak.reusable) && !isExpired(pak.expiration);
 		};
 	}
 
@@ -65,21 +65,23 @@
 </script>
 
 <Page>
-	<PageHeader title={$_('navigation.deploy')} buttonText={''} show={true}>
-		{#snippet button()}
-			<button
-				class="bg-gray-400/30 dark:bg-gray-800/70 border border-dashed border-slate-200 border-1 pr-0 pl-4 rounded-lg justify-start text-left w-[90%]"
-				onclick={() =>
-					copyToClipboard(craftCommand(deployment), ToastStore, $_('deploy.copyCommand'))}
-				><code class="text-black dark:text-white text-sm block py-4 w-full"
-					>{craftCommand(deployment)}</code
-				>
-			</button>
-		{/snippet}
-	</PageHeader>
+	<div class="hs-page">
+	<PageHeader
+		title={$_('navigation.deploy')}
+		kicker={$_('nav.policy')}
+		description={$_('deploy.subtitle')}
+	/>
+	<button
+		class="hs-command"
+		onclick={() =>
+			copyToClipboard(craftCommand(deployment), ToastStore, $_('deploy.copyCommand'))}
+	>
+		<code>{craftCommand(deployment)}</code>
+	</button>
 
-	<div class="grid grid-cols-12">
-		<p class="text-xl col-span-12">{$_('deploy.general')}</p>
+	<section class="hs-section">
+		<h2>{$_('deploy.general')}</h2>
+		<div class="hs-deploy-grid">
 		<DeployCheck
 			bind:checked={deployment.shieldsUp}
 			name={$_('deploy.shieldsUp')}
@@ -149,7 +151,11 @@
 			help={$_('deploy.allowLANAccessHelp')}
 		/>
 
-		<p class="text-xl col-span-12 py-4">{$_('deploy.advertise')}</p>
+		</div>
+	</section>
+	<section class="hs-section">
+		<h2>{$_('deploy.advertise')}</h2>
+		<div class="hs-deploy-grid">
 		<DeployCheck
 			bind:checked={deployment.advertiseExitNode}
 			name={$_('deploy.advertiseExitNode')}
@@ -184,7 +190,11 @@
 			/>
 		</DeployCheck>
 
-		<p class="text-xl col-span-12 py-4">{$_('deploy.accept')}</p>
+		</div>
+	</section>
+	<section class="hs-section">
+		<h2>{$_('deploy.accept')}</h2>
+		<div class="hs-deploy-grid">
 		<DeployCheck
 			bind:checked={deployment.acceptDns}
 			name={$_('deploy.acceptDNS')}
@@ -210,11 +220,13 @@
 				</select>
 			</label>
 		</DeployCheck>
+		</div>
+	</section>
+	<button class="hs-btn hs-btn-primary" onclick={() => {
+		App.saveDeploymentDefaults(deployment)
+		toastSuccess($_('deploy.savedDefaults'), ToastStore)
+	}}>
+		{$_('deploy.saveDefaults')}
+	</button>
 	</div>
-		<button class="btn rounded-md variant-filled-secondary mt-4" onclick={() => {
-			App.saveDeploymentDefaults(deployment)
-			toastSuccess($_('deploy.savedDefaults'), ToastStore)
-		}}>
-			{$_('deploy.saveDefaults')}
-		</button>
 </Page>

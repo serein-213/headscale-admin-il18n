@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { matchesKey } from '$lib/common/api/v0';
 	import { ALL_THEMES, setTheme } from '$lib/common/themes';
 	import {
 		getTime,
@@ -14,7 +15,7 @@
 	import type { ApiKey, ApiKeyInfo, ExpirationMessage } from '$lib/common/types';
 	import Page from '$lib/page/Page.svelte';
 	import PageHeader from '$lib/page/PageHeader.svelte';
-	import { getToastStore, Accordion, AccordionItem, getModalStore } from '@skeletonlabs/skeleton';
+	import { getToastStore, getModalStore } from '@skeletonlabs/skeleton';
 	import { refreshApiKey, getApiKeys, deleteApiKey, createApiKey, backfillNodeIPs } from '$lib/common/api';
 
 	// icons
@@ -30,8 +31,10 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { _, locale } from 'svelte-i18n';
+	import ServerDiagnostics from '$lib/parts/ServerDiagnostics.svelte';
 	import { onMount } from 'svelte';
 	import { LOCALE_OPTIONS, type SupportedLocale } from '$lib/i18n';
+	import { isDemoMode } from '$lib/demo/mode';
 
 	type Settings = {
 		apiUrl: string;
@@ -153,8 +156,7 @@
 	}
 
 	async function handleDeleteApiKey(apiKey: ApiKey) {
-		const currentPrefix = App.apiKey.value.split('.')[0] || '';
-		const isDeletingCurrent = apiKey.prefix === currentPrefix;
+		const isDeletingCurrent = matchesKey(App.apiKey.value, apiKey.prefix);
 		
 		ModalStore.trigger({
 			type: 'confirm',
@@ -164,7 +166,7 @@
 				if (r) {
 					loading = true;
 					try {
-						await deleteApiKey(apiKey.prefix);
+						if (!await deleteApiKey(apiKey.prefix)) throw new Error($_('settings.deleteApiKeyConfirm'));
 						toastSuccess($_('settings.apiKeyDeleted'), ToastStore);
 						await loadApiKeys();
 					} catch (error) {
@@ -227,9 +229,15 @@
 </script>
 
 <Page classes="items-start">
-	<PageHeader title={$_('settings.title')} />
-	<form onsubmit={saveSettings} class="max-w-3xl mx-auto p-6 card shadow rounded-lg">
+	<div class="hs-page">
+	<PageHeader title={$_('settings.title')} kicker={$_('nav.system')} description={$_('settings.subtitle')} />
+	<form onsubmit={saveSettings} class="hs-section">
 		<div class="space-y-6">
+			{#if isDemoMode()}
+				<div class="hs-status-line">
+					<div class="text-sm">{$_('app.demoHint')}</div>
+				</div>
+			{/if}
 			<div>
 				<label for="api-url" class="block text-lg font-medium">{$_('settings.apiUrl')}</label>
 				<input
@@ -256,7 +264,7 @@
 					<button
 						type="button"
 						disabled={loading}
-						class="ml-2 p-2 rounded-md text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none"
+						class="ml-2 p-2 rounded-md text-[var(--hs-muted)] focus:outline-none"
 						onclick={() => { apiKeyShow = !apiKeyShow; }}
 						aria-label={apiKeyShow ? $_('settings.hideApiKey') : $_('settings.showApiKey')}
 					>
@@ -269,7 +277,7 @@
 					<button
 						type="button"
 						disabled={loading}
-						class="ml-2 p-2 rounded-md text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none"
+						class="ml-2 p-2 rounded-md text-[var(--hs-muted)] focus:outline-none"
 						onclick={async () => {
 							loading = true;
 							try {
@@ -291,7 +299,7 @@
 							{apiKeyInfo.authorized ? $_('settings.authorized') : $_('settings.notAuthorized')}
 						</span>
 						{#if apiKeyInfo.authorized && apiKeyExpirationMessage.message}
-							<span class="ml-2 text-gray-500 dark:text-gray-400">
+							<span class="ml-2 text-[var(--hs-muted)]">
 								{$_('settings.expiresIn')}: {apiKeyExpirationMessage.message}
 							</span>
 						{/if}
@@ -315,11 +323,7 @@
 							</div>
 
 							{#if App.hasValidApi}
-								<Accordion>
-									<AccordionItem>
-										{#snippet lead()}<RawMdiKey />{/snippet}
-										{#snippet summary()}{$_('settings.apiKeysManagement')}{/snippet}
-										{#snippet content()}
+								<details class="hs-disclosure"><summary><RawMdiKey /> {$_('settings.apiKeysManagement')}</summary>
 											<div class="space-y-4 pt-2">
 												<div class="flex items-center justify-between">
 													<h3 class="text-md font-medium">{$_('settings.createNewApiKey')}</h3>
@@ -339,22 +343,22 @@
 														</select>
 														<button
 															type="button"
-															class="btn btn-sm variant-filled-primary"
+															class="hs-btn hs-btn-primary"
 															disabled={loading}
 															onclick={handleCreateApiKey}
 														>
-															<RawMdiPlus class="w-4 h-4 mr-1" />
+															<RawMdiPlus class="w-4 h-4" />
 															{$_('common.create')}
 														</button>
 													</div>
 												</div>
 
-												<div class="border-t border-surface-300-600-token pt-4">
+												<div class="border-t border-[var(--hs-line)] pt-4">
 													<h3 class="text-md font-medium mb-3">{$_('settings.apiKeysList')}</h3>
 													{#if loadingApiKeys}
-														<p class="text-sm text-gray-500">{$_('settings.loadingApiKeys')}</p>
+														<p class="text-sm text-[var(--hs-muted)]">{$_('settings.loadingApiKeys')}</p>
 													{:else if apiKeys.length === 0}
-														<p class="text-sm text-gray-500">{$_('settings.noApiKeys')}</p>
+														<p class="text-sm text-[var(--hs-muted)]">{$_('settings.noApiKeys')}</p>
 													{:else}
 														<div class="overflow-x-auto">
 															<table class="table table-hover">
@@ -370,12 +374,12 @@
 																<tbody>
 																	{#each apiKeys as apiKey (apiKey.id)}
 																		{@const isExpired = apiKey.expiration && new Date(apiKey.expiration) < new Date()}
-																		{@const isCurrent = apiKey.prefix === (App.apiKey.value.split('.')[0] || '')}
+																		{@const isCurrent = matchesKey(App.apiKey.value, apiKey.prefix)}
 																		<tr class:table-row-checked={isCurrent}>
 																			<td>
 																				<code class="code text-xs">{apiKey.prefix}</code>
 																				{#if isCurrent}
-																					<span class="badge variant-filled-success ml-2 text-xs">Current</span>
+																					<span class="hs-badge-ok ml-2">Current</span>
 																				{/if}
 																			</td>
 																			<td class="text-sm">{dateToStr(apiKey.createdAt)}</td>
@@ -386,7 +390,7 @@
 																						{dateToStr(apiKey.expiration)}
 																					</span>
 																					{#if isExpired}
-																						<span class="badge variant-filled-error ml-2 text-xs">Expired</span>
+																						<span class="hs-badge-bad ml-2">Expired</span>
 																					{/if}
 																				{:else}
 																					-
@@ -395,7 +399,7 @@
 																			<td class="text-right">
 																				<button
 																					type="button"
-																					class="btn btn-sm variant-ghost-error"
+																					class="hs-btn hs-danger"
 																					disabled={loading}
 																					onclick={() => handleDeleteApiKey(apiKey)}
 																					aria-label="Delete API Key"
@@ -411,9 +415,7 @@
 													{/if}
 												</div>
 											</div>
-										{/snippet}
-									</AccordionItem>
-								</Accordion>
+										</details>
 
 							<div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-start mt-4">
 								<div class="col-span-1">
@@ -432,55 +434,36 @@
 								</div>
 				
 								<div class="col-span-1 md:col-span-3">
-									<label for="debugging" class="hidden md:block text-sm font-semibold opacity-70 uppercase tracking-wider mb-2 cursor-pointer">{$_('settings.debugging')}</label>
-									<Accordion classes="card bg-surface-500/5">
-										<AccordionItem>
-											{#snippet lead()}<RawMdiOrbit class="w-4 h-4" />{/snippet}
-											{#snippet summary()}
-												<!-- svelte-ignore a11y_click_events_have_key_events -->
-												<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-												<div class="flex items-center space-x-3" onclick={(e) => e.stopPropagation()} role="group">
-													<input
-														id="debugging"
-														name="debugging"
-														type="checkbox"
-														class="checkbox checkbox-sm"
-														disabled={loading}
-														bind:checked={settings.debug}
-													/>
-													<span class="text-sm font-bold">
-														{$_('settings.debugging')}
-													</span>
-												</div>
-											{/snippet}
-										{#snippet content()}
+									<label class="flex items-center gap-3 mb-3">
+                                        <input id="debugging" name="debugging" type="checkbox" disabled={loading} bind:checked={settings.debug} />
+                                        {$_('settings.debugging')}
+                                    </label>
+                                    <details class="hs-disclosure"><summary><RawMdiOrbit /> {$_('settings.debugging')} · {$_('common.backfillNodeIPs')}</summary>
 											<div class="flex flex-col space-y-4 pt-2">
-												<div class="flex items-start justify-between space-x-4">
-													<button type="button" class="btn btn-sm rounded-md variant-ghost-primary w-full" onclick={() => console.log(JSON.stringify(App.users.value, null, 4))}>
+												<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+													<button type="button" class="hs-btn" onclick={() => console.log(JSON.stringify(App.users.value, null, 4))}>
 														{$_('settings.logUsers')}
 													</button>
-													<button type="button" class="btn btn-sm rounded-md variant-ghost-primary w-full" onclick={() => console.log(JSON.stringify(App.nodes.value, null, 4))}>
+													<button type="button" class="hs-btn" onclick={() => console.log(JSON.stringify(App.nodes.value, null, 4))}>
 														{$_('settings.logNodes')}
 													</button>
-												</div>
-												<div class="flex items-start justify-between space-x-4">
-													<button type="button" class="btn btn-sm rounded-md variant-ghost-primary w-full" onclick={() => console.log(JSON.stringify(App.preAuthKeys.value, null, 4))}>
+													<button type="button" class="hs-btn" onclick={() => console.log(JSON.stringify(App.preAuthKeys.value, null, 4))}>
 														{$_('settings.logPreAuthKeys')}
 													</button>
-													<button type="button" class="btn btn-sm rounded-md variant-ghost-primary w-full" onclick={() => console.log(JSON.stringify(App.apiKeyInfo.value, null, 4))}>
+													<button type="button" class="hs-btn" onclick={() => console.log(JSON.stringify(App.apiKeyInfo.value, null, 4))}>
 														{$_('settings.logApiKeyInfo')}
 													</button>
 												</div>
-												<div class="border-t border-surface-300-600-token"></div>
+												<div class="border-t border-[var(--hs-line)]"></div>
 												<div class="space-y-3">
 													<h3 class="text-md font-medium">{$_('common.backfillNodeIPs')}</h3>
-													<p class="text-sm text-gray-600 dark:text-gray-400">
+													<p class="text-sm text-[var(--hs-muted)]">
 														{$_('common.backfillNodeIPsDesc')}
 													</p>
 													<div class="flex items-center space-x-2">
 														<button
 															type="button"
-															class="btn btn-sm variant-soft-primary"
+															class="hs-btn"
 															disabled={loadingBackfill}
 															onclick={handleBackfillDryRun}
 														>
@@ -489,7 +472,7 @@
 														{#if backfillChanges.length > 0}
 															<button
 																type="button"
-																class="btn btn-sm variant-filled-primary"
+																class="hs-btn hs-btn-primary"
 																disabled={loadingBackfill}
 																onclick={handleBackfillApply}
 															>
@@ -498,7 +481,7 @@
 														{/if}
 													</div>
 													{#if backfillChanges.length > 0}
-														<div class="border-t border-surface-300-600-token pt-3">
+														<div class="border-t border-[var(--hs-line)] pt-3">
 															<h4 class="text-sm font-medium mb-2">{$_('common.backfillChanges')}</h4>
 															<div class="space-y-1 max-h-48 overflow-y-auto">
 																{#each backfillChanges as change}
@@ -509,9 +492,7 @@
 													{/if}
 												</div>
 											</div>
-										{/snippet}
-									</AccordionItem>
-								</Accordion>
+										</details>
 							</div>
 						</div>
 						{/if}
@@ -553,12 +534,14 @@
 				<button
 					type="submit"
 					disabled={loading || !settings.apiKey}
-					class="btn variant-filled-primary"
+					class="hs-btn hs-btn-primary"
 				>
-					<RawMdiContentSaveOutline class="w-5 h-5 mr-2" />
+					<RawMdiContentSaveOutline class="w-4 h-4" />
 					{$_('settings.save')}
 				</button>
 			</div>
 		</div>
 	</form>
+	</div>
+	<ServerDiagnostics />
 </Page>

@@ -1,3 +1,4 @@
+import { matchesKey } from './common/api/v0';
 import { Mutex } from 'async-mutex';
 
 import { browser } from '$app/environment';
@@ -12,6 +13,8 @@ import { debug } from './common/debug';
 import { _ } from 'svelte-i18n';
 import { get } from 'svelte/store';
 import { getInitialLocale, persistLocalePreference, type SupportedLocale } from '$lib/i18n';
+import { isDemoMode } from '$lib/demo/mode';
+import { DEMO_API_KEY } from '$lib/demo/store';
 
 export type LayoutStyle = 'tile' | 'list';
 
@@ -141,7 +144,7 @@ export class HeadscaleAdmin {
     debug = new StateLocal<boolean>('debug', false);
 
     // theme information
-    theme = new StateLocal<string>('theme', 'skeleton', (themeName) => {
+    theme = new StateLocal<string>('theme', 'hs', (themeName) => {
         if(themeName !== undefined) {
             document.body.setAttribute('data-theme', themeName);
         }
@@ -191,7 +194,7 @@ export class HeadscaleAdmin {
     hasApiKey = $derived(isInitialized() && !!this.apiKey.value)
     hasApiUrl = $derived(isInitialized() && !!this.apiUrl.value)
     hasApi = $derived(this.hasApiKey && this.hasApiUrl)
-    hasValidApi = $derived(this.hasApi && this.apiKeyInfo.value.authorized === true)
+    hasValidApi = $derived(isDemoMode() || (this.hasApi && this.apiKeyInfo.value.authorized === true))
 
     // layouts
     layoutUser = new StateLocal<LayoutStyle>('layoutUser', 'list');
@@ -305,8 +308,7 @@ export class HeadscaleAdmin {
     async populateApiKeyInfo(): Promise<boolean> {
         const { apiKeys } = await apiGet<ApiApiKeys>(`/api/v1/apikey`);
         const myKey = apiKeys.find((key) => {
-            const cleanPrefix = key.prefix.replace(/\*+$/, '');
-            return this.apiKey.value.startsWith(cleanPrefix);
+            return matchesKey(this.apiKey.value, key.prefix);
         });
 
         const apiKeyInfo = this.apiKeyInfo.value
@@ -319,8 +321,26 @@ export class HeadscaleAdmin {
         return true;
     }
 
+    enableDemoSession() {
+        if (!isDemoMode()) {
+            return;
+        }
+        this.apiUrl.value = typeof window !== 'undefined' ? window.location.origin : 'http://demo.local';
+        this.apiKey.value = DEMO_API_KEY;
+        this.apiKeyInfo.value = {
+            authorized: true,
+            expires: new Date(Date.now() + 1000 * 60 * 60 * 24 * 76).toISOString(),
+            informedUnauthorized: false,
+            informedExpiringSoon: false,
+        };
+        this.theme.value = this.theme.value === 'skeleton' ? 'hs' : this.theme.value;
+    }
+
     async populateAll(handler?: (err: unknown) => void, repeat: boolean = true){
-        if (this.hasApi) {
+        if (isDemoMode()) {
+            this.enableDemoSession();
+        }
+        if (this.hasApi || isDemoMode()) {
             try {
                 await this.populateApiKeyInfo();
             } catch (err) {

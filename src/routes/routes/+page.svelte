@@ -1,83 +1,83 @@
 <script lang="ts">
-	import CardListPage from '$lib/cards/CardListPage.svelte';
-	import CardTilePage from '$lib/cards/CardTilePage.svelte';
 	import PageHeader from '$lib/page/PageHeader.svelte';
-	import RouteListCard from '$lib/cards/route/RouteListCard.svelte';
-	import RouteTileCard from '$lib/cards/route/RouteTileCard.svelte';
 	import ExportModal from '$lib/parts/ExportModal.svelte';
 	import Page from '$lib/page/Page.svelte';
-	import SortBtn from '$lib/parts/SortBtn.svelte';
+	import RouteInfo from '$lib/cards/route/RouteInfo.svelte';
 	import type { OnlineStatus, Direction } from '$lib/common/types';
 	import { getSortedFilteredNodes } from '$lib/common/funcs';
 	import { App } from '$lib/States.svelte';
-	import FilterOnlineBtn from '$lib/parts/FilterOnlineBtn.svelte';
 	import { _ } from 'svelte-i18n';
-	
-	// icons
-	import RawMdiDownload from '~icons/mdi/download';
 
 	let showExport = $state(false);
-
-	// Sort & Filter
-	let sortMethod = $state('id');
+	let sortMethod = $state('name');
 	let sortDirection = $state<Direction>('up');
 	let filterOnlineStatus = $state<OnlineStatus>('all');
 	let filterString = $state('');
-
-	const Outer = $derived(App.layoutRoute.value === 'list' ? CardListPage : CardTilePage);
-	const Inner = $derived(App.layoutRoute.value === 'list' ? RouteListCard : RouteTileCard);
+	let openId = $state('');
 
 	const nodesSortedFiltered = $derived(
 		getSortedFilteredNodes(App.nodes.value, filterString, sortMethod, sortDirection, filterOnlineStatus, true)
-	)
-
-	function toggle(method: string) {
-		if (method != sortMethod) {
-			sortMethod = method;
-			sortDirection = 'up';
-		} else {
-			sortDirection = sortDirection === 'up' ? 'down' : 'up';
-		}
-	}
+	);
 </script>
 
 <Page>
-	<PageHeader title={$_('navigation.routes')} layout={App.layoutRoute} bind:filterString buttonText={""}>
-		{#snippet button()}
-			x
-		{/snippet}
-	</PageHeader>
+	<div class="hs-page">
+		<PageHeader
+			title={$_('navigation.routes')}
+			kicker={$_('nav.inventory')}
+			description={$_('routes.subtitle')}
+			bind:filterString
+		>
+			<div class="hs-seg">
+				<button type="button" class:is-on={filterOnlineStatus === 'all'} onclick={() => filterOnlineStatus = 'all'}>{$_('common.all')}</button>
+				<button type="button" class:is-on={filterOnlineStatus === 'online'} onclick={() => filterOnlineStatus = 'online'}>{$_('common.online')}</button>
+				<button type="button" class:is-on={filterOnlineStatus === 'offline'} onclick={() => filterOnlineStatus = 'offline'}>{$_('common.offline')}</button>
+			</div>
+			<button type="button" class="hs-btn" onclick={() => showExport = true}>{$_('common.export')}</button>
+		</PageHeader>
 
-	<div class="flex flex-wrap items-center gap-2 mb-4">
-		<div
-			class="btn-group px-0 mx-0 py-0 my-0 rounded-md variant-ghost-secondary [&>*+*]:border-primary-500"
-		>
-			<SortBtn bind:value={sortMethod} direction={sortDirection} name={$_('common.id')} {toggle} />
-			<SortBtn bind:value={sortMethod} direction={sortDirection} name={$_('common.name')} {toggle} />
+		<div class="hs-table-wrap">
+			{#if nodesSortedFiltered.length === 0}
+				<div class="hs-empty">{$_('common.notFound')}</div>
+			{:else}
+				<table class="hs-table">
+					<thead>
+						<tr>
+							<th>{$_('common.node')}</th>
+							<th>{$_('routes.advertised')}</th>
+							<th>{$_('routes.enabled')}</th>
+							<th>{$_('common.status')}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each nodesSortedFiltered as node}
+							<tr class:is-selected={openId === node.id} onclick={() => openId = openId === node.id ? '' : node.id}>
+								<td>
+									<div class="hs-name">
+										<span class="hs-dot {node.online ? 'is-on' : 'is-off'}"></span>
+										{node.givenName}
+									</div>
+								</td>
+								<td>{node.availableRoutes.length}</td>
+								<td>{node.approvedRoutes.length}</td>
+								<td>
+									<span class="hs-pill {node.online ? 'is-on' : 'is-off'}">
+										{node.online ? $_('common.online') : $_('common.offline')}
+									</span>
+								</td>
+							</tr>
+							{#if openId === node.id}
+								<tr>
+									<td colspan="4" style="height: auto; padding: 12px 14px 16px;">
+										<RouteInfo {node} />
+									</td>
+								</tr>
+							{/if}
+						{/each}
+					</tbody>
+				</table>
+			{/if}
 		</div>
-		<div
-			class="btn-group px-0 mx-0 py-0 my-0 rounded-md variant-ghost-secondary [&>*+*]:border-primary-500"
-		>
-			<FilterOnlineBtn bind:value={filterOnlineStatus} status="all" name={$_('common.all')} />
-			<FilterOnlineBtn bind:value={filterOnlineStatus} status="online" name={$_('common.online')} />
-			<FilterOnlineBtn bind:value={filterOnlineStatus} status="offline" name={$_('common.offline')} />
-		</div>
-		
-		<button
-			type="button"
-			class="btn btn-sm variant-ghost-primary rounded-md"
-			onclick={() => showExport = true}
-		>
-			<RawMdiDownload class="w-4 h-4 mr-1" />
-			{$_('common.export')}
-		</button>
 	</div>
-
-	<Outer>
-		{#each nodesSortedFiltered as node}
-			<Inner {node} />
-		{/each}
-	</Outer>
-	
 	<ExportModal bind:show={showExport} />
 </Page>

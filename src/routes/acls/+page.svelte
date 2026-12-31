@@ -1,21 +1,14 @@
 <script lang="ts">
-	import { TabGroup, getToastStore } from '@skeletonlabs/skeleton';
+	import { getToastStore } from '@skeletonlabs/skeleton';
 	import { onMount } from 'svelte';
 	import JWCC from 'json5'
-	import RawMdiCodeJSON from '~icons/mdi/code-json';
-	import RawMdiConsole from '~icons/mdi/console';
-	import RawMdiDevices from '~icons/mdi/devices';
-	import RawMdiGroups from '~icons/mdi/account-group';
-	import RawMdiSecurity from '~icons/mdi/security';
-	import RawMdiTag from '~icons/mdi/tag';
 
 	import { ACLBuilder, type ACL } from '$lib/common/acl.svelte';
 	import { debug } from '$lib/common/debug';
-	import { getPolicy } from '$lib/common/api';
-	import { toastError } from '$lib/common/funcs';
+	import { getPolicy, reloadPolicy } from '$lib/common/api';
+	import { toastError, toastSuccess } from '$lib/common/funcs';
 	import Page from '$lib/page/Page.svelte';
 	import PageHeader from '$lib/page/PageHeader.svelte';
-	import Tabbed from '$lib/parts/Tabbed.svelte';
 
 	import Config from './Config.svelte';
 	import Groups from './Groups.svelte';
@@ -29,16 +22,31 @@
 
 	let acl = $state(ACLBuilder.defaultACL());
 	let loading = $state(false)
+	let reloading = $state(false)
+	let initialLoading = $state(true)
 
-	// Navigation tabs
+	async function handleReloadPolicy() {
+		if (reloading) return;
+		reloading = true;
+		try {
+			await reloadPolicy();
+			const policy = await getPolicy();
+			acl = ACLBuilder.fromPolicy(JWCC.parse<ACL>(policy));
+			toastSuccess($_('acls.policyReloaded'), ToastStore);
+		} catch (e) {
+			toastError($_('acls.reloadPolicy'), ToastStore, e instanceof Error ? e : undefined);
+		} finally {
+			reloading = false;
+		}
+	}
 	let tabSet: number = $state(0);
 	const tabs = [
-		{ name: 'groups', titleKey: 'acls.groups', logo: RawMdiGroups },
-		{ name: 'tag-owners', titleKey: 'acls.tagOwners', logo: RawMdiTag },
-		{ name: 'hosts', titleKey: 'acls.hosts', logo: RawMdiDevices },
-		{ name: 'policies', titleKey: 'acls.policies', logo: RawMdiSecurity },
-		{ name: 'ssh', titleKey: 'acls.sshRules', logo: RawMdiConsole },
-		{ name: 'config', titleKey: 'acls.config', logo: RawMdiCodeJSON },
+		{ name: 'groups', titleKey: 'acls.groups' },
+		{ name: 'tag-owners', titleKey: 'acls.tagOwners' },
+		{ name: 'hosts', titleKey: 'acls.hosts' },
+		{ name: 'policies', titleKey: 'acls.policies' },
+		{ name: 'ssh', titleKey: 'acls.sshRules' },
+		{ name: 'config', titleKey: 'acls.config' },
 	];
 
 	onMount(() => {
@@ -47,25 +55,41 @@
 		}).catch(reason => {
 			debug("failed to get policy:", reason)
 			toastError(`Unable to get policy from server.`, ToastStore, reason)
+		}).finally(() => {
+			initialLoading = false
 		})
 	});
 </script>
 
 <Page>
-	<PageHeader title={$_('acls.title')} />
-	<TabGroup
-		justify="justify-left"
-		active="variant-filled-secondary"
-		hover="hover:variant-soft-secondary"
-		flex="flex-1 lg:flex-none"
-		rounded="rounded-md"
-		border=""
-		class="bg-surface-100-800-token w-full px-2 py-2"
-	>
-		<div class="flex text-center">
-			<Tabbed {tabs} bind:tabSet />
+	<div class="hs-page">
+		<PageHeader
+			title={$_('acls.title')}
+			kicker={$_('nav.policy')}
+			description={$_('acls.subtitle')}
+		>
+			{#snippet actions()}
+				<button type="button" class="hs-btn" disabled={reloading} onclick={handleReloadPolicy}>
+					{reloading ? '…' : $_('acls.reloadPolicy')}
+				</button>
+			{/snippet}
+		</PageHeader>
+		<div class="hs-tabs">
+			{#each tabs as tab, i}
+				<button type="button" class:is-on={tabSet === i} onclick={() => tabSet = i}>
+					{$_(tab.titleKey)}
+				</button>
+			{/each}
 		</div>
-		<svelte:fragment slot="panel">
+		<div class="hs-panel hs-panel-body">
+			{#if initialLoading}
+				<div class="grid gap-3 py-2" aria-busy="true" aria-label={$_('common.loading')}>
+					<div class="hs-skeleton" style="width: 38%;"></div>
+					<div class="hs-skeleton" style="width: 100%; height: 42px;"></div>
+					<div class="hs-skeleton" style="width: 100%; height: 42px;"></div>
+					<div class="hs-skeleton" style="width: 82%; height: 42px;"></div>
+				</div>
+			{:else}
 			{#if tabs[tabSet].name == 'groups'}
 				<Groups bind:loading bind:acl />
 			{:else if tabs[tabSet].name == 'tag-owners'}
@@ -79,6 +103,7 @@
 			{:else if tabs[tabSet].name == 'config'}
 				<Config bind:loading bind:acl />
 			{/if}
-		</svelte:fragment>
-	</TabGroup>
+			{/if}
+		</div>
+	</div>
 </Page>

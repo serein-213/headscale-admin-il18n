@@ -1,4 +1,5 @@
 export const ALL_THEMES = [
+	'hs',
 	'skeleton',
 	'wintry',
 	'modern',

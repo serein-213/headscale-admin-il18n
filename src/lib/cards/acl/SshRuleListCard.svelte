@@ -157,12 +157,12 @@
 		<div>
 			<TabGroup
 				justify="justify-left"
-				active="variant-filled-tertiary"
-				hover="hover:variant-soft-tertiary"
+				active="hs-tab-active"
+				hover="hs-tab-hover"
 				flex="flex-1 lg:flex-none"
 				rounded="rounded-md"
 				border=""
-				class="bg-surface-100-800-token w-full px-2 py-2"
+				class="hs-acl-panel"
 			>
 				<Tabbed tabs={tabsSrc} bind:tabSet={tabSetSrc} />
 			</TabGroup>
@@ -187,7 +187,7 @@
 					bind:value={srcNewHost}
 					disabled={!srcNewHostEditable} />
 				<button
-					class="btn btn-sm rounded-md mt-2 variant-soft-tertiary"
+					class="btn btn-sm mt-2 hs-acl-add-btn"
 					onclick={()=>{
 						try{
 							addSrc(srcNewHost)
@@ -206,7 +206,7 @@
 		</div>
 		{#each rule.src as src, i}
 		<div
-			class="card py-3 px-4 grid grid-cols-12 backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md"
+			class="hs-acl-card grid grid-cols-12"
 		>
 			<div class="col-span-10 text-wrap hyphens-auto flex flex-row">
 				<span class="font-extralight rounded-md">{src}</span>
@@ -223,12 +223,12 @@
 		<div>
 			<TabGroup
 				justify="justify-left"
-				active="variant-filled-tertiary"
-				hover="hover:variant-soft-tertiary"
+				active="hs-tab-active"
+				hover="hs-tab-hover"
 				flex="flex-1 lg:flex-none"
 				rounded="rounded-md"
 				border=""
-				class="bg-surface-100-800-token w-full px-2 py-2"
+				class="hs-acl-panel"
 			>
 				<Tabbed tabs={tabsDst} bind:tabSet={tabSetDst} />
 			</TabGroup>
@@ -253,7 +253,7 @@
 					bind:value={dstNewHost}
 					disabled={!dstNewHostEditable} />
 				<button
-					class="btn btn-sm rounded-md mt-2 variant-soft-tertiary"
+					class="btn btn-sm mt-2 hs-acl-add-btn"
 					onclick={()=>{
 						try{
 							addDst(dstNewHost)
@@ -272,7 +272,7 @@
 		</div>
 		{#each rule.dst as dst, i}
 		<div
-			class="card py-3 px-4 grid grid-cols-12 backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md"
+			class="hs-acl-card grid grid-cols-12"
 		>
 			<div class="col-span-10 text-wrap hyphens-auto flex flex-row">
 				<span class="font-extralight rounded-md">{dst}</span>

@@ -58,5 +58,5 @@ export async function createPreAuthKey(
 	};
 	const { preAuthKey } = await apiPost<ApiPreAuthKey>(API_URL_PREAUTHKEY, data);
 	debug('Created PreAuthKey for user "' + user.name + '"');
-	return mapApiPreAuthKey(preAuthKey, user);
+	return mapApiPreAuthKey(preAuthKey, preAuthKey.user ?? user);
 }

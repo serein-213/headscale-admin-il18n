@@ -88,7 +88,7 @@
 			<button
 				disabled={disableCreate}
 				type="button"
-				class="btn btn-sm rounded-md variant-filled-success px-2 py-[2px] ml-6"
+				class="hs-btn hs-btn-primary px-2 py-[2px] ml-6"
 				onclick={() => {
 					if (!showCreate) {
 						expires = defaultExpires();
@@ -134,7 +134,7 @@
 								id="pak-tags-{user.id}"
 								bind:value={tags}
 								disabled={disableCreate}
-								chips="variant-filled-surface"
+								chips="hs-chip-token"
 								class="w-full text-xs"
 								placeholder={$_('common.enterTags')}
 								validation={isValidTag}
@@ -178,7 +178,7 @@
 					<div class="flex flex-row gap-2 w-full sm:w-auto">
 						<button
 							disabled={disableCreate}
-							class="btn btn-sm variant-filled-error flex-1 sm:flex-none"
+							class="hs-btn hs-danger flex-1 sm:flex-none"
 							onclick={() => (showCreate = false)}
 						>
 							<RawMdiCloseCircleOutline />
@@ -186,7 +186,7 @@
 						</button>
 						<button
 							disabled={disableCreate}
-							class="btn btn-sm variant-filled-success flex-1 sm:flex-none"
+							class="hs-btn hs-btn-primary flex-1 sm:flex-none"
 							onclick={async () => {
 								disableCreate = true;
 								try {

@@ -18,7 +18,7 @@
 <AccordionItem
 	{open}
 	id={user.id}
-	class="backdrop-blur-xl backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md"
+	class="hs-card-item"
 	padding="py-4 px-4"
 	regionControl="!rounded-none"
 >

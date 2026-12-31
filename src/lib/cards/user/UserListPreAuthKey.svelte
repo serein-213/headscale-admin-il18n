@@ -37,6 +37,7 @@
 		{#if preAuthKey.key && preAuthKey.key.length > 0}
 			<button
 				class="font-mono flex items-center border-2 border-dashed w-auto py-1.5 px-2 mr-3 border-slate-300 dark:border-slate-700 text-xs sm:text-sm"
+				disabled={preAuthKey.key.includes('*')}
 				onclick={() => copyToClipboard(preAuthKey.key, toastStore)}
 				title={preAuthKey.key}
 			>
@@ -64,14 +65,14 @@
 		<div class="items-center flex flex-row gap-1 lg:gap-2">
 			<span
 				class="badge badge-glass {preAuthKey.used
-					? 'variant-ghost-success'
+					? 'hs-badge-ok'
 					: 'variant-flat opacity-50'}"
 			>
 				{$_('cards.used')}
 			</span>
 			<span
 				class="badge badge-glass {pakIsExpired
-					? 'variant-ghost-error'
+					? 'hs-badge-bad'
 					: 'variant-flat opacity-50'}"
 			>
 				{$_('cards.expired')}
@@ -80,14 +81,14 @@
 		<div class="items-center flex flex-row gap-1 lg:gap-2">
 			<span
 				class="badge badge-glass {preAuthKey.ephemeral
-					? 'variant-ghost-secondary'
+					? 'hs-badge-muted'
 					: 'variant-flat opacity-50'}"
 			>
 				{$_('cards.ephemeral')}
 			</span>
 			<span
 				class="badge badge-glass {preAuthKey.reusable
-					? 'variant-ghost-tertiary'
+					? 'hs-badge-accent'
 					: 'variant-flat opacity-50'}"
 			>
 				{$_('cards.reusable')}

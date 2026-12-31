@@ -12,12 +12,8 @@
 	const DrawerStore = getDrawerStore();
 </script>
 
-<div class="flex flex-row justify-between">
-	<div class="text-3xl py-4 lg:py-8">
-		{title}
-	</div>
-	<div>
-		<CloseBtn closeable={DrawerStore} />
-	</div>
+<div class="hs-page-head" style="padding: 8px 4px 16px;">
+	<div class="hs-page-title" style="font-size: 22px;">{title}</div>
+	<CloseBtn closeable={DrawerStore} />
 </div>
 {@render children()}

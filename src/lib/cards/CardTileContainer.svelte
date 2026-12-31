@@ -16,7 +16,7 @@
 	}: CardTileContainerProps = $props()
 
 	const classesFinal = $derived(
-		'col-span-12 xs:col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6 xl:col-span-4 2xl:col-span-3 card transition-all duration-200 ' +
+		'col-span-12 xs:col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6 xl:col-span-4 2xl:col-span-3 card transition-colors duration-150 ' +
 		(onclick === undefined && href === undefined ? '' : 'card-hover cursor-pointer ') +
 		classes
 	);

@@ -4,3 +4,4 @@ export * from './delete';
 export * from './modify';
 export * from './get';
 export * from './url';
+export * from './extras';

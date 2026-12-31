@@ -409,6 +409,12 @@ export function getSortedNodes(nodes: Node[], sortMethod: string, sortDirection:
 			}
 			return 0;
 		});
+	} else if (sortMethod === 'lastSeen') {
+		nodes = nodes.sort((a: Node, b: Node) => {
+			const aTime = a.lastSeen ? new Date(a.lastSeen).getTime() : 0;
+			const bTime = b.lastSeen ? new Date(b.lastSeen).getTime() : 0;
+			return aTime - bTime;
+		});
 	}
 	if (sortDirection === 'down') {
 		return nodes.reverse();
@@ -496,4 +502,17 @@ export function getSortedFilteredNodes(
 		})
 	}
 	return nodesSortedFiltered
+}
+
+export function primaryIpv4(ipAddresses: string[] = []): string {
+	return ipAddresses.find((ip) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)) ?? '';
+}
+
+export function isOutdatedClientVersion(version?: string, minMajor = 1, minMinor = 86): boolean {
+	if (!version) return false;
+	const match = version.replace(/^v/, '').match(/^(\d+)\.(\d+)/);
+	if (!match) return false;
+	const major = Number(match[1]);
+	const minor = Number(match[2]);
+	return major < minMajor || (major === minMajor && minor < minMinor);
 }

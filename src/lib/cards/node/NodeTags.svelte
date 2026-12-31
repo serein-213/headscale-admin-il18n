@@ -138,7 +138,7 @@
 			{disabled}
 			validation={isValidTag}
 			class="w-full"
-			chips="variant-filled-surface"
+			chips="hs-chip-token"
 			on:add={saveTags}
 			on:remove={saveTags}
 		/>

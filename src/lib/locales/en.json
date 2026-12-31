@@ -1,7 +1,20 @@
 {
   "app": {
     "title": "Headscale Admin",
-    "github": "GitHub"
+    "github": "GitHub",
+    "demo": "Demo",
+    "demoHint": "Local demo with sample data. No login required.",
+    "demoBanner": "Demo mode · sample Headscale data, no login"
+  },
+  "nav": {
+    "overview": "Overview",
+    "inventory": "Inventory",
+    "policy": "Policy",
+    "system": "System",
+    "openMenu": "Open navigation menu",
+    "toggleTheme": "Toggle color theme",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
   },
   "navigation": {
     "title": "Navigation",
@@ -12,10 +25,12 @@
     "acls": "ACLs",
     "status": "System Status",
     "settings": "Settings",
-    "deploy": "Deploy"
+    "deploy": "Deploy",
+    "oauth": "OAuth Clients"
   },
   "settings": {
     "title": "Settings",
+    "subtitle": "Connection, appearance, and maintenance for this console.",
     "apiUrl": "Headscale API URL",
     "apiKey": "API Key",
     "apiUrlPlaceholder": "Enter the Headscale API URL",
@@ -55,7 +70,12 @@
     "loadingApiKeys": "Loading API keys...",
     "noApiKeys": "No API keys found",
     "unauthorizedMessage": "The API key is invalid or not authorized",
-    "expiringSoonMessage": "The API key is about to expire"
+    "expiringSoonMessage": "The API key is about to expire",
+    "serverInfo": "Server Info & Diagnostics",
+    "serverVersion": "Server Version",
+    "identity": "Current Identity",
+    "serverConfig": "Read-only Config",
+    "showConfig": "Load config"
   },
   "common": {
     "close": "Close",
@@ -160,6 +180,7 @@
   },
   "users": {
     "title": "Users",
+    "subtitle": "People who can own devices and pre-auth keys.",
     "createUser": "Create User",
     "displayName": "Display Name",
     "provider": "Provider",
@@ -169,6 +190,7 @@
   },
   "nodes": {
     "title": "Nodes",
+    "subtitle": "Devices currently registered to this Headscale network.",
     "createNode": "Create Node",
     "registrationMethod": "Registration Method",
     "expiresAt": "Expires At",
@@ -176,12 +198,14 @@
   },
   "routes": {
     "title": "Routes",
+    "subtitle": "Subnet and exit routes advertised by nodes.",
     "enabled": "Enabled",
     "advertised": "Advertised",
     "destination": "Destination"
   },
   "acls": {
     "title": "ACLs",
+    "subtitle": "Groups, tags, hosts, and traffic rules for this tailnet.",
     "config": "Config",
     "groups": "Groups",
     "hosts": "Hosts",
@@ -206,10 +230,13 @@
     "editConfig": "Edit Config",
     "applyConfig": "Apply Config",
     "cancelEditing": "Cancel Editing",
-    "resetConfig": "Reset Config"
+    "resetConfig": "Reset Config",
+    "reloadPolicy": "Reload policy",
+    "policyReloaded": "Policy reloaded"
   },
   "deploy": {
     "title": "Deploy",
+    "subtitle": "Build a Tailscale join command, then copy it to the device.",
     "copyCommand": "Command copied to clipboard",
     "general": "General",
     "advertise": "Advertise",
@@ -258,9 +285,20 @@
     "totalNodes": "Total Nodes",
     "onlineNodes": "Online Nodes",
     "totalRoutes": "Total Routes",
-    "clickToView": "Click to view details"
+    "clickToView": "Click to view details",
+    "recentNodes": "Nodes",
+    "viewAll": "View all",
+    "subtitle": "A live picture of users, devices, and routes.",
+    "attention": "Needs attention",
+    "attentionEmpty": "All nodes are online.",
+    "onlineRate": "Online rate",
+    "pendingBadge": "pending approval"
   },
   "cards": {
+    "approve": "Approve device",
+    "approved": "Approved",
+    "confirmApproval": "Allow this device to join the network?",
+    "pendingApproval": "Pending approval",
     "autogroup": "Autogroup",
     "provider": "Provider:",
     "email": "Email:",
@@ -340,6 +378,40 @@
     "hostDeleted": "Host '{name}' deleted",
     "nodes": "Nodes:",
     "used": "Used",
-    "expired": "Expired"
+    "expired": "Expired",
+    "updateClient": "Update client",
+    "clientUpdateQueued": "Client update requested",
+    "clientOutdated": "Below 1.86.0"
+  },
+  "cmd": {
+    "trigger": "Search",
+    "placeholder": "Jump to page, node, user, or action...",
+    "groupPages": "Pages",
+    "groupActions": "Actions",
+    "actionTheme": "Switch light or dark mode",
+    "actionRefresh": "Refresh users, nodes, and keys",
+    "hintNavigate": "Navigate",
+    "hintSelect": "Open",
+    "hintToggle": "Toggle",
+    "clickToCopy": "Copy"
+  },
+  "oauth": {
+    "title": "OAuth Clients",
+    "subtitle": "Scoped credentials for CI runners, containers, tsnet, and Kubernetes operators (Headscale 0.30+).",
+    "create": "Create client",
+    "description": "Description",
+    "descriptionPlaceholder": "e.g. GitHub Actions CI",
+    "tags": "Tags (comma-separated)",
+    "tagsPlaceholder": "tag:ci, tag:deploy",
+    "scopes": "Scopes",
+    "secretOnce": "Copy this client secret now — it will not be shown again.",
+    "clientId": "Client ID",
+    "created": "Created",
+    "empty": "No OAuth clients yet.",
+    "createdToast": "OAuth client created",
+    "deletedToast": "OAuth client revoked",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this OAuth client?",
+    "unsupported": "OAuth Clients require Headscale 0.30+."
   }
 }

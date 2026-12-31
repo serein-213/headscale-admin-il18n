@@ -17,14 +17,17 @@
 
 <CardListEntry title={$_('cards.owner')} top>
 	<div class="flex flex-row items-center gap-3 justify-end">
-		<a
-			href=" "
+		{#if node.user.id === 'tags'}
+			{node.user.name}
+		{:else}
+		<button type="button" class="hs-name"
 			onclick={() => {
 				openDrawer(drawerStore, 'userDrawer-' + node.user.id, node.user);
 			}}
 		>
 			{node.user.name}
-		</a>
+		</button>
 		<OnlineUserIndicator user={node.user} />
+		{/if}
 	</div>
 </CardListEntry>

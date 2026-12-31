@@ -34,7 +34,7 @@
 <AccordionItem
 	{open}
 	bind:id={node.id}
-	class="backdrop-blur-xl backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md {selected ? 'ring-2 ring-primary-500' : ''}"
+	class="hs-card-item {selected ? 'hs-card-item-selected' : ''}"
 	padding="py-4 px-4"
 	regionControl="!rounded-none"
 >

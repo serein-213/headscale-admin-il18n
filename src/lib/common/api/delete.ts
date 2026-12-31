@@ -12,7 +12,7 @@ import { App } from '$lib/States.svelte';
 function extractRawPrefix(formattedPrefix: string): string {
 	// Remove "hskey-api-" prefix and "-***" suffix for new format
 	if (formattedPrefix.startsWith('hskey-api-')) {
-		return formattedPrefix.replace('hskey-api-', '').replace('-***', '');
+		return formattedPrefix.slice('hskey-api-'.length, 'hskey-api-'.length + 12);
 	}
 	// Remove "***" suffix for legacy format
 	return formattedPrefix.replace('***', '');
@@ -30,7 +30,7 @@ export async function expireApiKey(apiKey: string) {
 	const rawPrefix = extractRawPrefix(apiKey);
 	try {
 		await apiPost(`${API_URL_APIKEY}/expire`, { prefix: rawPrefix });
-		debug('Expired API Key with Prefix ' + apiKey);
+		debug('Expired API key');
 	} catch (error) {
 		debug(error);
 	}

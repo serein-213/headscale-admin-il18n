@@ -23,10 +23,10 @@
 	}: CardListEntryProps = $props()
 </script>
 
-<div class="grid py-0 grid-cols-12">
-	<div class="grid grid-cols-12 col-span-12 justify-between {top ? 'items-top' : 'items-center'}">
+<div class="hs-field grid grid-cols-12">
+	<div class="grid grid-cols-12 col-span-12 justify-between {top ? 'items-start' : 'items-center'}">
 		<!-- Left-aligned title -->
-		<div class="grid col-span-5 {titleClasses}">
+		<div class="hs-field-label grid col-span-5 {titleClasses}">
 			{#if title !== undefined}
 				{title}
 			{:else if childTitle !== undefined}
@@ -34,7 +34,7 @@
 			{/if}
 		</div>
 		<!-- Right-aligned slot or value -->
-		<div class="grid col-span-7 {valueClasses}">
+		<div class="hs-field-value grid col-span-7 {valueClasses}">
 			{#if value !== undefined}
 				{value}
 			{:else if children !== undefined}

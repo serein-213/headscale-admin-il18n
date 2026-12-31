@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
+    "dev:demo": "vite dev --host 127.0.0.1 --port 5173",
     "build": "vite build",
     "preview": "vite preview",
     "i18n:check": "node ./scripts/i18n.mjs check",

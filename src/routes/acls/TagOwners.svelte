@@ -54,12 +54,12 @@
 <CardListPage>
 	<div class="mb-2">
 		<div class="flex flex-row space-x-2">
-			<button disabled={loading} class="btn-icon rounded-md variant-filled-success disabled:opacity-50 w-8 text-xl" onclick={() => { 
+			<button disabled={loading} class="hs-btn hs-icon-btn hs-btn-primary disabled:opacity-50 w-8 text-xl" onclick={() => {
 				saveConfig(acl, ToastStore, {setLoadingTrue: () => { loading = true}, setLoadingFalse: ()=> { loading = false }})
 			}}>
 				<RawMdiSave />
 			</button>
-			<button class="btn-sm rounded-md variant-filled-success" onclick={toggleShowCreateTag}>
+			<button class="hs-btn hs-btn-primary" onclick={toggleShowCreateTag}>
 				{$_('acls.createTag')}
 			</button>
 		</div>

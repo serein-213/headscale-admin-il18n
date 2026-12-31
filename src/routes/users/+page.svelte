@@ -1,92 +1,127 @@
 <script lang="ts">
-	import CardListPage from '$lib/cards/CardListPage.svelte';
+	import UserListPreAuthKey from '$lib/cards/user/UserListPreAuthKey.svelte';
 	import UserCreate from '$lib/cards/user/UserCreate.svelte';
-	import UserListCard from '$lib/cards/user/UserListCard.svelte';
-	import UserTileCard from '$lib/cards/user/UserTileCard.svelte';
-	import CardTilePage from '$lib/cards/CardTilePage.svelte';
 	import PageHeader from '$lib/page/PageHeader.svelte';
 	import ExportModal from '$lib/parts/ExportModal.svelte';
-
 	import Page from '$lib/page/Page.svelte';
-	import type { User, Direction, OnlineStatus } from '$lib/common/types';
-	import SortBtn from '$lib/parts/SortBtn.svelte';
+	import type { Direction, OnlineStatus } from '$lib/common/types';
+	import { getUserDisplay } from '$lib/common/types';
 	import { App } from '$lib/States.svelte';
-	import { getSortedFilteredUsers } from '$lib/common/funcs';
-	import FilterOnlineBtn from '$lib/parts/FilterOnlineBtn.svelte';
+	import { dateToStr, getSortedFilteredUsers, openDrawer } from '$lib/common/funcs';
+	import { getDrawerStore } from '@skeletonlabs/skeleton';
 	import { _ } from 'svelte-i18n';
-	
-	// icons
-	import RawMdiDownload from '~icons/mdi/download';
 
 	let showCreate = $state(false);
 	let showExport = $state(false);
-	const layout = $derived(App.layoutUser.value)
-
-	// Sort & Filter
-	let sortMethod = $state('id');
+	let sortMethod = $state('name');
 	let sortDirection = $state<Direction>('up');
 	let filterOnlineStatus = $state<OnlineStatus>('all');
 	let filterString = $state('');
-	
+	const drawerStore = getDrawerStore();
+
 	const usersSortedFiltered = $derived(
 		getSortedFilteredUsers(App.users.value, filterString, sortMethod, sortDirection, filterOnlineStatus)
-	)
-
-	const Outer = $derived(layout == 'list' ? CardListPage : CardTilePage);
-	const Inner = $derived(layout == 'list' ? UserListCard : UserTileCard);
+	);
 
 	function toggle(method: string) {
-		if (method != sortMethod) {
+		if (method !== sortMethod) {
 			sortMethod = method;
 			sortDirection = 'up';
 		} else {
 			sortDirection = sortDirection === 'up' ? 'down' : 'up';
 		}
 	}
+
+	function nodeCount(userId: string) {
+		return App.nodes.value.filter((node) => node.user.id === userId).length;
+	}
+
+	function onlineCount(userId: string) {
+		return App.nodes.value.filter((node) => node.user.id === userId && node.online).length;
+	}
 </script>
 
 <Page>
-	<PageHeader title={$_('navigation.users')} layout={App.layoutUser} bind:show={showCreate} bind:filterString buttonText={$_('common.createUser')}>
-		{#snippet button()}
-			<UserCreate bind:show={showCreate} />
-		{/snippet}
-	</PageHeader>
+	<div class="hs-page">
+		<PageHeader
+			title={$_('navigation.users')}
+			kicker={$_('nav.inventory')}
+			description={$_('users.subtitle')}
+			bind:show={showCreate}
+			bind:filterString
+			buttonText={$_('common.createUser')}
+		>
+			{#snippet button()}
+				<UserCreate bind:show={showCreate} />
+			{/snippet}
+			<div class="hs-seg">
+				<button type="button" class:is-on={filterOnlineStatus === 'all'} onclick={() => filterOnlineStatus = 'all'}>{$_('common.all')}</button>
+				<button type="button" class:is-on={filterOnlineStatus === 'online'} onclick={() => filterOnlineStatus = 'online'}>{$_('common.online')}</button>
+				<button type="button" class:is-on={filterOnlineStatus === 'offline'} onclick={() => filterOnlineStatus = 'offline'}>{$_('common.offline')}</button>
+			</div>
+			<button type="button" class="hs-btn" onclick={() => showExport = true}>{$_('common.export')}</button>
+		</PageHeader>
 
-	<div class="flex flex-wrap items-center gap-2 mb-4">
-		<div
-			class="btn-group px-0 mx-0 py-0 my-0 rounded-md variant-ghost-secondary [&>*+*]:border-primary-500"
-		>
-			<SortBtn bind:value={sortMethod} direction={sortDirection} name={$_('common.id')} {toggle} />
-			<SortBtn bind:value={sortMethod} direction={sortDirection} name={$_('common.name')} {toggle} />
+		<div class="hs-table-wrap">
+			{#if usersSortedFiltered.length === 0}
+				<div class="hs-empty">{$_('common.notFound')}</div>
+			{:else}
+				<table class="hs-table">
+					<thead>
+						<tr>
+							<th aria-sort={sortMethod === 'name' ? (sortDirection === 'up' ? 'ascending' : 'descending') : 'none'}>
+								<button type="button" class:is-sorted={sortMethod === 'name'} onclick={() => toggle('name')}>
+									{$_('common.name')}
+									<span class="hs-sort-mark">{sortMethod === 'name' ? (sortDirection === 'up' ? '▲' : '▼') : '↕'}</span>
+								</button>
+							</th>
+							<th class="hs-col-wide">{$_('users.email')}</th>
+							<th class="hs-num">{$_('users.nodes')}</th>
+							<th class="hs-col-wide" aria-sort={sortMethod === 'id' ? (sortDirection === 'up' ? 'ascending' : 'descending') : 'none'}>
+								<button type="button" class:is-sorted={sortMethod === 'id'} onclick={() => toggle('id')}>
+									{$_('common.createdAt')}
+									<span class="hs-sort-mark">{sortMethod === 'id' ? (sortDirection === 'up' ? '▲' : '▼') : '↕'}</span>
+								</button>
+							</th>
+							<th>{$_('common.status')}</th>
+							<th class="hs-row-arrow-col" aria-hidden="true"></th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each usersSortedFiltered as user}
+							<tr onclick={() => openDrawer(drawerStore, 'userDrawer-' + user.id, user)}>
+								<td>
+									<div class="hs-name">{getUserDisplay(user)}</div>
+									<div class="hs-sub">#{user.id}</div>
+								</td>
+								<td class="hs-col-wide">{user.email || '—'}</td>
+								<td class="hs-num hs-mono">{nodeCount(user.id)}</td>
+								<td class="hs-col-wide hs-mono">{dateToStr(user.createdAt)}</td>
+								<td>
+									<span class="hs-pill {onlineCount(user.id) > 0 ? 'is-on' : 'is-off'}">
+										{onlineCount(user.id) > 0 ? $_('common.online') : $_('common.offline')}
+									</span>
+								</td>
+								<td class="hs-row-arrow-col" aria-hidden="true">
+									<span class="hs-row-arrow">›</span>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			{/if}
 		</div>
-		<div
-			class="btn-group px-0 mx-0 py-0 my-0 rounded-md variant-ghost-secondary [&>*+*]:border-primary-500"
-		>
-			<FilterOnlineBtn bind:value={filterOnlineStatus} status="all" name={$_('common.all')} />
-			<FilterOnlineBtn bind:value={filterOnlineStatus} status="online" name={$_('common.online')} />
-			<FilterOnlineBtn bind:value={filterOnlineStatus} status="offline" name={$_('common.offline')} />
-		</div>
-		
-		<button
-			type="button"
-			class="btn btn-sm variant-ghost-primary rounded-md"
-			onclick={() => showExport = true}
-		>
-			<RawMdiDownload class="w-4 h-4 mr-1" />
-			{$_('common.export')}
-		</button>
 	</div>
-
-	<Outer>
-	
+	{#if App.preAuthKeys.value.some(k => k.user.id === 'tags')}
+		<section class="hs-section">
+			<h2>{$_('users.preAuthKeys')} · {$_('common.tags')}</h2>
+			{#each App.preAuthKeys.value.filter(k => k.user.id === 'tags') as key (key.id)}
+				<div class="py-3">
+					<span class="hs-tag">{key.user.name}</span>
+					<UserListPreAuthKey preAuthKey={key} />
+				</div>
+			{/each}
+		</section>
+	{/if}
 	<ExportModal bind:show={showExport} />
-		{#each usersSortedFiltered as user}
-			<Inner {user}></Inner>
-		{/each}
-	</Outer>
-	<!--svelte:component this={outer}>
-		{#each getSortedUsers(filteredUsers, sortMethod, sortDirection) as user}
-			<svelte:component this={inner} {user} />
-		{/each}
-	</svelte:component-->
 </Page>

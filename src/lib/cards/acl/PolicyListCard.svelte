@@ -247,18 +247,18 @@
 					<span>{$_('cards.protocol')}</span>
 				</h3>
 				<div>
-					<div class="btn-group text-sm rounded-md variant-soft">
+					<div class="hs-acl-proto">
 						<button
-							class={"btn-sm hover:variant-soft-primary " + (policy.proto === undefined ? "variant-soft-primary" : "")}
+							class={policy.proto === undefined ? "is-on" : ""}
 							onclick={()=>{ policy.proto = undefined }}>{$_('cards.any')}</button>
 						<button
-							class={"btn-sm hover:variant-soft-primary " + (policy.proto === "tcp" ? "variant-soft-primary" : "")}
+							class={policy.proto === "tcp" ? "is-on" : ""}
 							onclick={()=>{ policy.proto = "tcp" }}>{$_('cards.tcp')}</button>
 						<button
-							class={"btn-sm hover:variant-soft-primary " + (policy.proto === "udp" ? "variant-soft-primary" : "")}
+							class={policy.proto === "udp" ? "is-on" : ""}
 							onclick={()=>{ policy.proto = "udp" }}>{$_('cards.udp')}</button>
 						<button
-							class={"btn-sm hover:variant-soft-primary " + (policy.proto === "icmp" ? "variant-soft-primary" : "")}
+							class={policy.proto === "icmp" ? "is-on" : ""}
 							onclick={()=>{ policy.proto = "icmp" }}>{$_('cards.icmp')}</button>
 					</div>
 				</div>
@@ -269,12 +269,12 @@
 			<div>
 				<TabGroup
 					justify="justify-left"
-					active="variant-filled-tertiary"
-					hover="hover:variant-soft-tertiary"
+					active="hs-tab-active"
+					hover="hs-tab-hover"
 					flex="flex-1 lg:flex-none"
 					rounded="rounded-md"
 					border=""
-					class="bg-surface-100-800-token w-full px-2 py-2"
+					class="hs-acl-panel"
 				>
 					<Tabbed {tabs} bind:tabSet={tabSetSrc} />
 				</TabGroup>
@@ -299,7 +299,7 @@
 						bind:value={srcNewHost}
 						disabled={!srcNewHostEditable} />
 					<button
-						class="btn btn-sm rounded-md mt-2 variant-soft-tertiary"
+						class="btn btn-sm mt-2 hs-acl-add-btn"
 						onclick={()=>{
 							try{
 								addSrc(srcNewHost)
@@ -318,7 +318,7 @@
 			</div>
 			{#each policy.src as src, i}
 			<div
-				class="card py-3 px-4 grid grid-cols-12 backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md"
+				class="hs-acl-card grid grid-cols-12"
 			>
 				<div class="col-span-10 text-wrap hyphens-auto flex flex-row">
 					<span class="font-extralight rounded-md">{src}</span>
@@ -335,12 +335,12 @@
 			<div>
 				<TabGroup
 					justify="justify-left"
-					active="variant-filled-tertiary"
-					hover="hover:variant-soft-tertiary"
+					active="hs-tab-active"
+					hover="hs-tab-hover"
 					flex="flex-1 lg:flex-none"
 					rounded="rounded-md"
 					border=""
-					class="bg-surface-100-800-token w-full px-2 py-2"
+					class="hs-acl-panel"
 				>
 					<Tabbed {tabs} bind:tabSet={tabSetDst} />
 				</TabGroup>
@@ -371,7 +371,7 @@
 						bind:value={dstNewPorts}
 						disabled={!dstNewPortsEditable} />
 					<button
-						class="btn btn-sm rounded-md mt-2 variant-soft-tertiary"
+						class="btn btn-sm mt-2 hs-acl-add-btn"
 						onclick={()=>{
 							try{
 								addDst(dstNewHost, dstNewPorts)
@@ -391,7 +391,7 @@
 			</div>
 			{#each policy.dst as dst, i}
 			<div
-				class="card py-3 px-4 grid grid-cols-12 backdrop-brightness-100 bg-surface-50-900-token border border-surface-500/30 rounded-md"
+				class="hs-acl-card grid grid-cols-12"
 			>
 				<div class="col-span-6 text-wrap hyphens-auto flex flex-row">
 					<span class="font-extralight rounded-md">{ACLBuilder.getPolicyDstHost(dst)}</span>

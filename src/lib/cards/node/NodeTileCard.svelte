@@ -104,7 +104,7 @@
 		<div class="flex flex-wrap gap-1 justify-end">
 			{#if node.tags.length > 0}
 				{#each node.tags as tag}
-					<span class="badge variant-soft p-1 text-[10px] leading-none">{tag.replace('tag:', '')}</span>
+					<span class="hs-tag text-[10px] leading-none">{tag.replace('tag:', '')}</span>
 				{/each}
 			{:else}
 				<span class="opacity-50">-</span>

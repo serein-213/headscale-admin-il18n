@@ -1,7 +1,20 @@
 {
   "app": {
     "title": "Headscale 管理台",
-    "github": "GitHub"
+    "github": "GitHub",
+    "demo": "演示",
+    "demoHint": "本地演示，使用示例数据，无需登录。",
+    "demoBanner": "演示模式 · 示例 Headscale 数据，无需登录"
+  },
+  "nav": {
+    "overview": "概览",
+    "inventory": "资源",
+    "policy": "策略",
+    "system": "系统",
+    "openMenu": "打开导航菜单",
+    "toggleTheme": "切换深浅主题",
+    "switchToDark": "切换为深色模式",
+    "switchToLight": "切换为浅色模式"
   },
   "navigation": {
     "title": "导航",
@@ -12,10 +25,12 @@
     "acls": "访问控制",
     "status": "系统状态",
     "settings": "设置",
-    "deploy": "部署"
+    "deploy": "部署",
+    "oauth": "OAuth 客户端"
   },
   "settings": {
     "title": "设置",
+    "subtitle": "管理连接、外观和本控制台的维护选项。",
     "apiUrl": "Headscale API 地址",
     "apiKey": "API 密钥",
     "apiUrlPlaceholder": "请输入 Headscale API 地址",
@@ -55,7 +70,12 @@
     "loadingApiKeys": "正在加载 API 密钥列表...",
     "noApiKeys": "未找到 API 密钥",
     "unauthorizedMessage": "API 密钥无效或未获授权",
-    "expiringSoonMessage": "API 密钥即将到期"
+    "expiringSoonMessage": "API 密钥即将到期",
+    "serverInfo": "服务端信息与诊断",
+    "serverVersion": "服务端版本",
+    "identity": "当前令牌身份",
+    "serverConfig": "只读配置快照",
+    "showConfig": "加载配置"
   },
   "common": {
     "close": "关闭",
@@ -160,6 +180,7 @@
   },
   "users": {
     "title": "用户",
+    "subtitle": "管理可拥有设备和预授权密钥的用户。",
     "createUser": "创建用户",
     "displayName": "显示名称",
     "provider": "身份提供方",
@@ -169,6 +190,7 @@
   },
   "nodes": {
     "title": "节点",
+    "subtitle": "当前已注册到此 Headscale 网络的设备。",
     "createNode": "创建节点",
     "registrationMethod": "注册方式",
     "expiresAt": "到期时间",
@@ -176,12 +198,14 @@
   },
   "routes": {
     "title": "路由",
+    "subtitle": "节点通告的子网路由和出口路由。",
     "enabled": "已启用",
     "advertised": "已通告",
     "destination": "目标网段"
   },
   "acls": {
     "title": "访问控制列表",
+    "subtitle": "管理用户组、标签、主机和流量规则。",
     "config": "配置",
     "groups": "用户组",
     "hosts": "主机",
@@ -206,10 +230,13 @@
     "editConfig": "编辑配置",
     "applyConfig": "应用配置",
     "cancelEditing": "取消编辑",
-    "resetConfig": "重置配置"
+    "resetConfig": "重置配置",
+    "reloadPolicy": "重载策略",
+    "policyReloaded": "策略已热重载"
   },
   "deploy": {
     "title": "部署",
+    "subtitle": "生成 Tailscale 接入命令，再复制到目标设备。",
     "copyCommand": "命令已复制到剪贴板",
     "general": "常规设置",
     "advertise": "通告设置",
@@ -258,9 +285,20 @@
     "totalNodes": "节点总数",
     "onlineNodes": "在线节点",
     "totalRoutes": "路由总数",
-    "clickToView": "点击查看详情"
+    "clickToView": "点击查看详情",
+    "recentNodes": "节点",
+    "viewAll": "查看全部",
+    "subtitle": "查看用户、设备和路由的当前状态。",
+    "attention": "需要留意",
+    "attentionEmpty": "所有节点都在线。",
+    "onlineRate": "在线率",
+    "pendingBadge": "待审批"
   },
   "cards": {
+    "approve": "批准接入",
+    "approved": "已批准",
+    "confirmApproval": "确认允许此设备接入网络？",
+    "pendingApproval": "待审批",
     "autogroup": "自动组",
     "provider": "身份提供方：",
     "email": "邮箱：",
@@ -340,6 +378,40 @@
     "hostDeleted": "主机 “{name}” 已删除",
     "nodes": "节点：",
     "used": "已使用",
-    "expired": "已过期"
+    "expired": "已过期",
+    "updateClient": "升级客户端",
+    "clientUpdateQueued": "已下发客户端升级请求",
+    "clientOutdated": "低于 1.86.0"
+  },
+  "cmd": {
+    "trigger": "搜索",
+    "placeholder": "跳转页面、节点、用户或执行操作...",
+    "groupPages": "页面",
+    "groupActions": "快捷操作",
+    "actionTheme": "切换深浅色主题",
+    "actionRefresh": "刷新用户、节点和密钥",
+    "hintNavigate": "移动",
+    "hintSelect": "执行",
+    "hintToggle": "唤起",
+    "clickToCopy": "点击复制"
+  },
+  "oauth": {
+    "title": "OAuth 客户端",
+    "subtitle": "面向 CI、容器、tsnet 与 Kubernetes Operator 的受限凭证（Headscale 0.30+）。",
+    "create": "创建客户端",
+    "description": "描述",
+    "descriptionPlaceholder": "例如：GitHub Actions 构建节点",
+    "tags": "绑定标签（逗号分隔）",
+    "tagsPlaceholder": "tag:ci, tag:deploy",
+    "scopes": "权限范围（Scopes）",
+    "secretOnce": "请立即复制 Client Secret，关闭后将不再显示。",
+    "clientId": "Client ID",
+    "created": "创建时间",
+    "empty": "暂无 OAuth 客户端。",
+    "createdToast": "OAuth 客户端已创建",
+    "deletedToast": "OAuth 客户端已吊销",
+    "revoke": "吊销",
+    "revokeConfirm": "确定要吊销这个 OAuth 客户端吗？",
+    "unsupported": "OAuth 客户端管理需要 Headscale 0.30+。"
   }
 }

@@ -16,7 +16,7 @@ const config = {
 		// See https://kit.svelte.dev/docs/adapters for more information about adapters.
 		adapter: adapter({ fallback: 'index.html' }),
 		paths: {
-			base: process.env.ENDPOINT || '/admin',
+			base: process.env.ENDPOINT !== undefined ? process.env.ENDPOINT : '/admin',
 		},
 	}
 };

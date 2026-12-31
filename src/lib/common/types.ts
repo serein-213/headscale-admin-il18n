@@ -139,6 +139,9 @@ export type ApiPolicy = {
 }
 
 export type Node = {
+	approved?: boolean;
+	clientVersion?: string;
+	os?: string;
 	id: string;
 	machineKey: string;
 	nodeKey: string;

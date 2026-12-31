@@ -44,7 +44,7 @@
 				bind:value={newExpiry} 
 			/>
 			<button 
-				class="btn-icon btn-icon-sm variant-filled-primary" 
+				class="btn-icon btn-icon-sm hs-icon-btn-primary" 
 				title="Save"
 				onclick={async () => {
 					loading = true;
@@ -63,7 +63,7 @@
 				<RawMdiContentSave />
 			</button>
 			<button 
-				class="btn-icon btn-icon-sm variant-filled-surface" 
+				class="btn-icon btn-icon-sm hs-icon-btn-muted" 
 				title="Cancel"
 				onclick={() => editMode = false}
 			>

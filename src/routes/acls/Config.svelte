@@ -81,17 +81,17 @@
 
 <CardListPage>
 	<div class="mb-2">
-		<button disabled={loading || editing} class="btn-sm rounded-md variant-filled-success disabled:opacity-50 w-32" onclick={() => { 
+		<button disabled={loading || editing} class="hs-btn hs-btn-primary disabled:opacity-50 w-32" onclick={() => {
             saveConfig(acl, ToastStore, {setLoadingTrue: () => { loading = true}, setLoadingFalse: ()=> { loading = false }})
         }}>
 			{$_('acls.saveConfig')}
 		</button>
-		<button disabled={loading || editing} class="btn-sm rounded-md variant-filled-secondary disabled:opacity-50 w-32" onclick={() => { loadConfig() }}>
+		<button disabled={loading || editing} class="hs-btn disabled:opacity-50 w-32" onclick={() => { loadConfig() }}>
 			{$_('acls.loadConfig')}
 		</button>
 		<button 
             disabled={loading}
-            class="btn-sm rounded-md variant-filled-warning w-32 disabled:opacity-50"
+            class="hs-btn w-32 disabled:opacity-50"
             onclick={() => {
                 if(editing){
                     applyConfig(aclEditJSON)
@@ -108,15 +108,15 @@
             {/if}
 		</button>
         {#if editing}
-            <button disabled={loading} class="btn-sm rounded-md variant-filled-error disabled:opacity-50 w-32" onclick={() => { editing = false }}>
+            <button disabled={loading} class="hs-btn hs-danger disabled:opacity-50 w-32" onclick={() => { editing = false }}>
                 {$_('acls.cancelEditing')}
             </button>
         {:else}
-            <button disabled={loading || editing} class="btn-sm rounded-md variant-filled-error disabled:opacity-50 w-32" onclick={() => { resetConfig() }}>
+            <button disabled={loading || editing} class="hs-btn hs-danger disabled:opacity-50 w-32" onclick={() => { resetConfig() }}>
                 {$_('acls.resetConfig')}
             </button>
         {/if}
-		<!--button disabled={loading} class="btn-sm rounded-md variant-filled-success" onclick={() => { if(aclEditJSON !== undefined) applyConfig(aclEditJSON) }}>
+		<!--button disabled={loading} class="hs-btn hs-btn-primary" onclick={() => { if(aclEditJSON !== undefined) applyConfig(aclEditJSON) }}>
 			Apply Config
 		</button-->
 	</div>
