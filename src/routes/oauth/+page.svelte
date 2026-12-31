@@ -130,11 +130,12 @@
 		{/if}
 
 		{#if showCreate}
-			<form class="hs-section" onsubmit={handleCreate}>
+			<form class="hs-section hs-form-narrow" onsubmit={handleCreate}>
 				<div class="hs-field">
 					<label for="oauth-desc">{$_('oauth.description')}</label>
 					<input
 						id="oauth-desc"
+						class="hs-form-control"
 						type="text"
 						bind:value={description}
 						placeholder={$_('oauth.descriptionPlaceholder')}
@@ -145,6 +146,7 @@
 					<label for="oauth-tags">{$_('oauth.tags')}</label>
 					<input
 						id="oauth-tags"
+						class="hs-form-control"
 						type="text"
 						bind:value={tagsInput}
 						placeholder={$_('oauth.tagsPlaceholder')}

@@ -31,7 +31,7 @@
 		<div class="mb-2 flex flex-row">
 			<button
 				title={$_('common.enableAll')}
-				class="btn btn-sm items-end gap-1 px-0 ml-4 text-success-700 dark:text-success-400"
+				class="btn btn-sm items-end gap-1 px-0 ml-4 hs-text-ok"
 				disabled={loading}
 				onclick={async () => {
 					loading = true
@@ -48,7 +48,7 @@
 			</button>
 			<button
 				title={$_('common.disableAll')}
-				class="btn btn-sm items-end gap-1 px-0 ml-4 text-error-600 dark:text-error-400"
+				class="btn btn-sm items-end gap-1 px-0 ml-4 hs-text-bad"
 				disabled={loading}
 				onclick={async () => {
 					loading = true

@@ -4,15 +4,24 @@
 	let {
 		value,
 		fallback = '—',
+		passthroughOnMobile = false,
 	}: {
 		value: string;
 		fallback?: string;
+		passthroughOnMobile?: boolean;
 	} = $props();
 
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	async function copy(event: MouseEvent) {
+		if (
+			passthroughOnMobile &&
+			typeof window !== 'undefined' &&
+			window.matchMedia('(max-width: 640px)').matches
+		) {
+			return;
+		}
 		event.stopPropagation();
 		if (!value) return;
 		try {
@@ -30,6 +39,7 @@
 	<button
 		type="button"
 		class="hs-copy-val"
+		class:hs-copy-passthrough={passthroughOnMobile}
 		class:is-copied={copied}
 		onclick={copy}
 		title={copied ? $_('common.copySuccess') : $_('cmd.clickToCopy')}

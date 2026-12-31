@@ -5,7 +5,7 @@
 	import BatchOperationsBar from '$lib/parts/BatchOperationsBar.svelte';
 	import Page from '$lib/page/Page.svelte';
 	import type { OnlineStatus, Direction } from '$lib/common/types';
-	import { dateToStr, getSortedFilteredNodes, isOutdatedClientVersion, openDrawer, primaryIpv4 } from '$lib/common/funcs';
+	import { dateToStr, getSortedFilteredNodes, isOutdatedClientVersion, openDrawer, primaryIpv4, shortClientVersion } from '$lib/common/funcs';
 	import { App } from '$lib/States.svelte';
 	import { getDrawerStore } from '@skeletonlabs/skeleton';
 	import { base } from '$app/paths';
@@ -173,7 +173,7 @@
 										<span class="hs-meta-line">
 											<span class="hs-nowrap">#{node.id}</span>
 											<span class="hs-mobile-meta hs-nowrap">{node.user.name}</span>
-											{#if node.os || node.clientVersion}<span class="hs-nowrap">{node.os || ''} {node.clientVersion || ''}</span>{/if}
+											{#if node.os || node.clientVersion}<span class="hs-nowrap" title={node.clientVersion || ''}>{node.os || ''} {shortClientVersion(node.clientVersion)}</span>{/if}
 										</span>
 										{#if isOutdatedClientVersion(node.clientVersion)}
 											<span class="hs-badge-warn">{$_('cards.clientOutdated')}</span>
@@ -191,7 +191,7 @@
 									</div>
 								</td>
 								<td class="hs-col-sm">{node.user.name}</td>
-								<td><CopyValue value={primaryIpv4(node.ipAddresses)} /></td>
+								<td><CopyValue value={primaryIpv4(node.ipAddresses)} passthroughOnMobile /></td>
 								<td class="hs-col-wide">
 									<TagList tags={node.tags} />
 								</td>

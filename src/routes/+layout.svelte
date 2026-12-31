@@ -139,7 +139,7 @@
 {:else if !appReady}
 	<div class="hs-boot">{$isLoading ? 'Loading' : $_('common.loading')}</div>
 {:else}
-	<Toast />
+	<Toast buttonDismiss="hs-toast-dismiss" buttonDismissLabel="×" rounded="rounded-xl" shadow="shadow-lg" />
 	<PageDrawer />
 	<CommandPalette bind:open={paletteOpen} onToggleTheme={toggleColorMode} />
 	<Modal background="hs-modal-surface" />

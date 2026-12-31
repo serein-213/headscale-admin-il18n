@@ -45,7 +45,7 @@
 			</button>
 		</span>
 	{/if}
-	<span class="text-error-600 dark:text-error-400 ml-2">
+	<span class="hs-text-bad ml-2">
 		<button {disabled} onclick={() => (show = !show)}>
 			<RawMdiDelete />
 		</button>

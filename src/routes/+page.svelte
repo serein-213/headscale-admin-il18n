@@ -3,6 +3,7 @@
 	import Page from '$lib/page/Page.svelte';
 	import PageHeader from '$lib/page/PageHeader.svelte';
 	import { base } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import { dateToStr, isExpired, primaryIpv4 } from '$lib/common/funcs';
 	import { getHealth } from '$lib/common/api';
 	import type { HealthStatus } from '$lib/common/types';
@@ -125,11 +126,12 @@
 					<div class="hs-panel-title">{$_('home.recentNodes')}</div>
 					<a href="{base}/nodes" class="hs-sub">{$_('home.viewAll')}</a>
 				</div>
+				<div class="hs-table-scroll">
 				<table class="hs-table">
 					<thead>
 						<tr>
 							<th>{$_('common.name')}</th>
-							<th>{$_('common.owner')}</th>
+							<th class="hs-col-sm">{$_('common.owner')}</th>
 							<th>{$_('common.addresses')}</th>
 							<th class="hs-col-wide">{$_('common.tags')}</th>
 							<th>{$_('common.status')}</th>
@@ -137,16 +139,16 @@
 					</thead>
 					<tbody>
 						{#each recentNodes as node}
-							<tr>
+							<tr tabindex="0" onclick={() => goto(`${base}/nodes/${node.id}`)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goto(`${base}/nodes/${node.id}`); } }}>
 								<td>
-									<a class="hs-name" href="{base}/nodes/{node.id}">
+									<a class="hs-name" href="{base}/nodes/{node.id}" onclick={(e) => e.stopPropagation()}>
 										<span class="hs-dot {node.online ? 'is-on' : 'is-off'}"></span>
 										{node.givenName}
 									</a>
 									<TagList tags={node.tags} mobile />
 								</td>
-								<td>{node.user.name}</td>
-								<td><CopyValue value={primaryIpv4(node.ipAddresses)} /></td>
+								<td class="hs-col-sm">{node.user.name}</td>
+								<td><CopyValue value={primaryIpv4(node.ipAddresses)} passthroughOnMobile /></td>
 								<td class="hs-col-wide">
 									<TagList tags={node.tags} />
 								</td>
@@ -157,9 +159,10 @@
 						{/each}
 					</tbody>
 				</table>
+				</div>
 			</section>
 
-			<div class="hs-page">
+			<div class="hs-home-side">
 				<section class="hs-panel">
 					<div class="hs-panel-head">
 						<div class="hs-panel-title">{$_('home.attention')}</div>
@@ -170,9 +173,9 @@
 						<table class="hs-table">
 							<tbody>
 								{#each attentionNodes as node}
-									<tr>
+									<tr tabindex="0" onclick={() => goto(`${base}/nodes/${node.id}`)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goto(`${base}/nodes/${node.id}`); } }}>
 										<td>
-											<a class="hs-name" href="{base}/nodes/{node.id}">
+											<a class="hs-name" href="{base}/nodes/{node.id}" onclick={(e) => e.stopPropagation()}>
 												<span class="hs-dot is-off"></span>
 												{node.givenName}
 											</a>
@@ -199,7 +202,7 @@
 						</thead>
 						<tbody>
 							{#each App.users.value as user}
-								<tr>
+								<tr tabindex="0" onclick={() => goto(`${base}/users`)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goto(`${base}/users`); } }}>
 									<td>
 										<div class="hs-name">{user.displayName || user.name}</div>
 										<div class="hs-sub">{user.email || user.name}</div>

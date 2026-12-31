@@ -4,10 +4,27 @@ export type ServerVersionInfo = {
 	version?: string;
 	commit?: string;
 	buildDate?: string;
+	buildTime?: string;
 	dirty?: boolean;
 };
 
 export type ServerMeInfo = {
+	// Headscale 0.30 /api/headscale/v0/me shape
+	principal?: {
+		kind?: string;
+		user?: { id?: string; name?: string; displayName?: string; email?: string } | null;
+	};
+	credential?: {
+		id?: string;
+		kind?: string;
+		expiry?: string | null;
+		client?: { id?: string; description?: string } | null;
+	};
+	authorization?: {
+		resources?: string;
+		scopes?: string[];
+	};
+	// Legacy / demo flat fallback
 	id?: string;
 	name?: string;
 	type?: string;
@@ -35,8 +52,10 @@ export async function getServerMe(): Promise<ServerMeInfo> {
 	return await apiGet<ServerMeInfo>('/api/v1/server/me');
 }
 
-export async function getServerConfig(): Promise<Record<string, unknown>> {
-	return await apiGet<Record<string, unknown>>('/api/v1/server/config');
+export async function getServerConfig(): Promise<string | Record<string, unknown>> {
+	return await apiGet<string | Record<string, unknown>>('/api/v1/server/config', {
+		headers: { Accept: 'application/yaml, text/plain, application/json' },
+	});
 }
 
 export async function reloadPolicy(): Promise<void> {

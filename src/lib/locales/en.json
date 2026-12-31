@@ -75,7 +75,9 @@
     "serverVersion": "Server Version",
     "identity": "Current Identity",
     "serverConfig": "Read-only Config",
-    "showConfig": "Load config"
+    "showConfig": "Load config",
+    "currentKey": "Current",
+    "expiredKey": "Expired"
   },
   "common": {
     "close": "Close",
@@ -275,7 +277,9 @@
     "exitNodeHelp": "Use the selected node as an exit node",
     "validKeys": "valid key(s)",
     "tagError": "Tags must use lowercase letters, digits, dashes, or underscores",
-    "cidrError": "Invalid CIDR format"
+    "cidrError": "Invalid CIDR format",
+    "copyButton": "Copy command",
+    "copiedButton": "Copied"
   },
   "home": {
     "title": "Home",

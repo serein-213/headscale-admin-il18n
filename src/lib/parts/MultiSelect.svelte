@@ -46,7 +46,7 @@
 <div use:clickOutside={selectHide}>
     <div class="pb-2">
         {#each items as item}
-        <button class="chip variant-soft hover:variant-soft-error mr-1 mt-1" onclick={() => {onItemClick(item); selectInputFocus() }}>
+        <button class="hs-tag mr-1 mt-1 cursor-pointer" onclick={() => {onItemClick(item); selectInputFocus() }}>
             <span>{item}</span>
         </button>
         {/each}

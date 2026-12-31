@@ -229,7 +229,7 @@
 </script>
 
 <Page classes="items-start">
-	<div class="hs-page">
+	<div class="hs-page hs-settings-page">
 	<PageHeader title={$_('settings.title')} kicker={$_('nav.system')} description={$_('settings.subtitle')} />
 	<form onsubmit={saveSettings} class="hs-section">
 		<div class="space-y-6">
@@ -239,10 +239,10 @@
 				</div>
 			{/if}
 			<div>
-				<label for="api-url" class="block text-lg font-medium">{$_('settings.apiUrl')}</label>
+				<label for="api-url" class="hs-form-label">{$_('settings.apiUrl')}</label>
 				<input
 					id="api-url"
-					class="mt-1 block w-full input rounded-md"
+					class="hs-form-control input rounded-md"
 					type="text"
 					placeholder={page.url.origin}
 					disabled={loading}
@@ -251,11 +251,11 @@
 			</div>
 
 			<div>
-				<label for="api-key" class="block text-lg font-medium">{$_('settings.apiKey')}</label>
-				<div class="mt-1 flex items-center">
+				<label for="api-key" class="hs-form-label">{$_('settings.apiKey')}</label>
+				<div class="hs-form-control flex items-center gap-2">
 					<input
 						id="api-key"
-						class="flex-1 input rounded-md"
+						class="flex-1 min-w-0 input rounded-md"
 						type={apiKeyShow ? "text" : "password"}
 						placeholder={$_('settings.apiKeyPlaceholder')}
 						disabled={loading}
@@ -264,7 +264,7 @@
 					<button
 						type="button"
 						disabled={loading}
-						class="ml-2 p-2 rounded-md text-[var(--hs-muted)] focus:outline-none"
+						class="hs-ghost-btn hs-icon-btn shrink-0"
 						onclick={() => { apiKeyShow = !apiKeyShow; }}
 						aria-label={apiKeyShow ? $_('settings.hideApiKey') : $_('settings.showApiKey')}
 					>
@@ -277,7 +277,7 @@
 					<button
 						type="button"
 						disabled={loading}
-						class="ml-2 p-2 rounded-md text-[var(--hs-muted)] focus:outline-none"
+						class="hs-ghost-btn hs-icon-btn shrink-0"
 						onclick={async () => {
 							loading = true;
 							try {
@@ -295,7 +295,7 @@
 				</div>
 				{#if apiKeyInfo.authorized !== null}
 					<div class="mt-2 text-sm">
-						<span class={apiKeyInfo.authorized ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}>
+						<span class={apiKeyInfo.authorized ? "hs-text-ok" : "hs-text-bad"}>
 							{apiKeyInfo.authorized ? $_('settings.authorized') : $_('settings.notAuthorized')}
 						</span>
 						{#if apiKeyInfo.authorized && apiKeyExpirationMessage.message}
@@ -305,7 +305,7 @@
 						{/if}
 					</div>
 				                {:else if loading}
-									<div class="mt-2 text-sm text-yellow-500 dark:text-yellow-400">{$_('settings.checkingAuth')}</div>
+									<div class="mt-2 text-sm hs-text-warn">{$_('settings.checkingAuth')}</div>
 								{/if}
 							</div>
 				
@@ -325,9 +325,9 @@
 							{#if App.hasValidApi}
 								<details class="hs-disclosure"><summary><RawMdiKey /> {$_('settings.apiKeysManagement')}</summary>
 											<div class="space-y-4 pt-2">
-												<div class="flex items-center justify-between">
+												<div class="hs-api-key-create">
 													<h3 class="text-md font-medium">{$_('settings.createNewApiKey')}</h3>
-													<div class="flex items-center space-x-2">
+													<div class="hs-api-key-actions">
 														<label for="expiration-days" class="text-sm">{$_('settings.expirationDays')}:</label>
 														<select
 															id="expiration-days"
@@ -379,18 +379,18 @@
 																			<td>
 																				<code class="code text-xs">{apiKey.prefix}</code>
 																				{#if isCurrent}
-																					<span class="hs-badge-ok ml-2">Current</span>
+																					<span class="hs-badge-ok ml-2">{$_('settings.currentKey')}</span>
 																				{/if}
 																			</td>
 																			<td class="text-sm">{dateToStr(apiKey.createdAt)}</td>
 																			<td class="text-sm">{apiKey.lastSeen ? dateToStr(apiKey.lastSeen) : '-'}</td>
 																			<td class="text-sm">
 																				{#if apiKey.expiration}
-																					<span class:text-red-500={isExpired}>
+																					<span class:hs-text-bad={isExpired}>
 																						{dateToStr(apiKey.expiration)}
 																					</span>
 																					{#if isExpired}
-																						<span class="hs-badge-bad ml-2">Expired</span>
+																						<span class="hs-badge-bad ml-2">{$_('settings.expiredKey')}</span>
 																					{/if}
 																				{:else}
 																					-
@@ -419,17 +419,18 @@
 
 							<div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-start mt-4">
 								<div class="col-span-1">
-									<label for="api-ttl" class="block text-sm font-semibold opacity-70 uppercase tracking-wider mb-2">{$_('settings.apiTtl')}</label>
-									<div class="input-group input-group-divider grid-cols-[1fr_auto]">
+									<label for="api-ttl" class="hs-form-label">{$_('settings.apiTtl')}</label>
+									<div class="flex items-center gap-2">
 										<input
 											id="api-ttl"
 											type="number"
 											min="1"
+											class="input rounded-md w-28"
 											disabled={loading}
 											bind:value={settings.apiTtl}
 											placeholder="60"
 										/>
-										<div class="input-group-shim text-xs opacity-50">SEC</div>
+										<span class="hs-sub hs-mono">SEC</span>
 									</div>
 								</div>
 				
@@ -497,10 +498,10 @@
 						</div>
 						{/if}
 				
-							<div>				<label for="theme-selector" class="block text-lg font-medium">{$_('settings.theme')}</label>
+							<div>				<label for="theme-selector" class="hs-form-label">{$_('settings.theme')}</label>
 				<select
 					id="theme-selector"
-					class="mt-1 block w-full select rounded-md"
+					class="hs-form-control select rounded-md"
 					bind:value={App.theme.value}
 					onchange={() => {
 						setTheme(App.theme.value)
@@ -514,10 +515,10 @@
 			</div>
 
 			<div>
-				<label for="language-selector" class="block text-lg font-medium">{$_('settings.language')}</label>
+				<label for="language-selector" class="hs-form-label">{$_('settings.language')}</label>
 				<select
 					id="language-selector"
-					class="mt-1 block w-full select rounded-md"
+					class="hs-form-control select rounded-md"
 					bind:value={settings.language}
 					onchange={() => {
 						App.language.value = settings.language;
@@ -530,7 +531,7 @@
 				</select>
 			</div>
 
-			<div class="flex justify-end">
+			<div class="flex justify-end border-t border-[var(--hs-line)] pt-4">
 				<button
 					type="submit"
 					disabled={loading || !settings.apiKey}
@@ -542,6 +543,6 @@
 			</div>
 		</div>
 	</form>
+		<ServerDiagnostics />
 	</div>
-	<ServerDiagnostics />
 </Page>

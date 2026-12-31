@@ -4,6 +4,7 @@
 		isExpired,
 		isValidCIDR,
 		isValidTag,
+		primaryIpv4,
 		toastError,
 		toastSuccess,
 	} from '$lib/common/funcs';
@@ -26,10 +27,42 @@
 		};
 	}
 
-	// $: deployment = defaultDeployment();
 	let deployment: Deployment = $state(App.deploymentDefaults.value);
+	let copied = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
-	let craftCommand = (d: Deployment) => {
+	const hasMaskedKey = $derived(deployment.usePreAuthKey && deployment.preAuthKey.includes('*'));
+
+	const generalActiveCount = $derived(
+		[
+			deployment.shieldsUp,
+			deployment.generateQR,
+			deployment.reset,
+			deployment.operator,
+			deployment.forceReauth,
+			deployment.sshServer,
+			deployment.unattended,
+			deployment.advertiseExitNodeLocalAccess,
+			deployment.usePreAuthKey,
+		].filter(Boolean).length,
+	);
+	const advertiseActiveCount = $derived(
+		[
+			deployment.advertiseExitNode,
+			deployment.advertiseTags,
+			deployment.advertiseRoutes,
+		].filter(Boolean).length,
+	);
+	const acceptActiveCount = $derived(
+		[
+			deployment.acceptDns,
+			deployment.acceptRoutes,
+			deployment.acceptExitNode,
+		].filter(Boolean).length,
+	);
+
+	const commandText = $derived.by(() => {
+		const d = deployment;
 		const cmd = ['tailscale up --login-server=' + (App.apiUrl.value || page.url.origin)];
 
 		// general
@@ -39,13 +72,12 @@
 		d.operator && d.operatorValue != '' && cmd.push('--operator=' + d.operatorValue);
 		d.forceReauth && cmd.push('--force-reauth');
 		d.sshServer && cmd.push('--ssh');
-		d.usePreAuthKey && d.preAuthKey !== '' && cmd.push('--auth-key=' + d.preAuthKey);
-		d.unattended && cmd.push('--unattended')
+		d.usePreAuthKey && d.preAuthKey !== '' && !d.preAuthKey.includes('*') && cmd.push('--auth-key=' + d.preAuthKey);
+		d.unattended && cmd.push('--unattended');
 
 		// advertise
 		d.advertiseExitNode && cmd.push('--advertise-exit-node');
-		d.advertiseExitNodeLocalAccess &&
-			cmd.push('--exit-node-allow-lan-access');
+		d.advertiseExitNodeLocalAccess && cmd.push('--exit-node-allow-lan-access');
 		d.advertiseRoutes &&
 			d.advertiseRoutesValues.length > 0 &&
 			cmd.push('--advertise-routes=' + d.advertiseRoutesValues.join(','));
@@ -61,172 +93,209 @@
 		d.acceptRoutes && cmd.push('--accept-routes');
 		d.acceptExitNode && d.acceptExitNodeValue && cmd.push('--exit-node=' + d.acceptExitNodeValue);
 		return cmd.join(' ');
-	};
+	});
+
+	async function handleCopy() {
+		await copyToClipboard(commandText, ToastStore, $_('deploy.copyCommand'));
+		copied = true;
+		clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => { copied = false; }, 1600);
+	}
+
+	function handleSave() {
+		App.saveDeploymentDefaults(deployment);
+		toastSuccess($_('deploy.savedDefaults'), ToastStore);
+	}
 </script>
 
 <Page>
 	<div class="hs-page">
-	<PageHeader
-		title={$_('navigation.deploy')}
-		kicker={$_('nav.policy')}
-		description={$_('deploy.subtitle')}
-	/>
-	<button
-		class="hs-command"
-		onclick={() =>
-			copyToClipboard(craftCommand(deployment), ToastStore, $_('deploy.copyCommand'))}
-	>
-		<code>{craftCommand(deployment)}</code>
-	</button>
+		<PageHeader
+			title={$_('navigation.deploy')}
+			kicker={$_('nav.policy')}
+			description={$_('deploy.subtitle')}
+		>
+			{#snippet actions()}
+				<button type="button" class="hs-btn hs-btn-primary" onclick={handleSave}>
+					{$_('deploy.saveDefaults')}
+				</button>
+			{/snippet}
+		</PageHeader>
 
-	<section class="hs-section">
-		<h2>{$_('deploy.general')}</h2>
-		<div class="hs-deploy-grid">
-		<DeployCheck
-			bind:checked={deployment.shieldsUp}
-			name={$_('deploy.shieldsUp')}
-			help={$_('deploy.shieldsUpHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.generateQR}
-			name={$_('deploy.generateQR')}
-			help={$_('deploy.generateQRHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.reset}
-			name={$_('deploy.reset')}
-			help={$_('deploy.resetHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.operator}
-			name={$_('deploy.operator')}
-			help={$_('deploy.operatorHelp')}
-		>
-			<input id="deploy-operator-value" name="deploy-operator-value" type="text" class="input text-sm rounded-md" bind:value={deployment.operatorValue} />
-		</DeployCheck>
-		<DeployCheck
-			bind:checked={deployment.forceReauth}
-			name={$_('deploy.forceReauth')}
-			help={$_('deploy.forceReauthHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.sshServer}
-			name={$_('deploy.sshServer')}
-			help={$_('deploy.sshServerHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.usePreAuthKey}
-			name={$_('deploy.preAuthKey')}
-			help={$_('deploy.preAuthKeyHelp')}
-		>
-			<div class="flex flex-col gap-2">
-				<select id="deploy-preauthkey-user" name="deploy-preauthkey-user" bind:value={deployment.preAuthKeyUser} class="input rounded-md">
-					<option value=""></option>
-					{#each App.users.value as user}
-						<option value={user.id}>{user.name}</option>
-					{/each}
-				</select>
-				{#if deployment.preAuthKeyUser}
-					<div transition:slide>
-						<select id="deploy-preauthkey-select" name="deploy-preauthkey-select" bind:value={deployment.preAuthKey} class="input rounded-md">
-							<option value=""
-								>{App.preAuthKeys.value.filter(createFilter(deployment.preAuthKeyUser)).length} {$_('deploy.validKeys')}</option
-							>
-							{#each App.preAuthKeys.value.filter(createFilter(deployment.preAuthKeyUser)) as preAuthKey}
-								<option value={preAuthKey.key}>{preAuthKey.key}</option>
+		<div class="hs-deploy-cmd-bar">
+			<div class="hs-deploy-cmd-head">
+				<span class="hs-mono hs-sub">tailscale up</span>
+				<button
+					type="button"
+					class="hs-btn hs-deploy-copy-btn"
+					class:is-copied={copied}
+					onclick={handleCopy}
+				>
+					{copied ? '✓ ' + $_('deploy.copiedButton') : '⧉ ' + $_('deploy.copyButton')}
+				</button>
+			</div>
+			<button type="button" class="hs-deploy-cmd-body" onclick={handleCopy}>
+				<code>{commandText}</code>
+			</button>
+			{#if hasMaskedKey}
+				<div class="hs-deploy-warn">
+					<span class="hs-dot is-warn"></span>
+					<span>Headscale 0.30+ 会对已保存的预授权密钥脱敏（<code>***</code>），已自动省略 <code>--auth-key</code>；请重新选择或创建新密钥。</span>
+				</div>
+			{/if}
+		</div>
+
+		<details class="hs-disclosure">
+			<summary>
+				<span>{$_('deploy.general')}</span>
+				{#if generalActiveCount > 0}<span class="hs-badge-accent">{generalActiveCount}</span>{/if}
+			</summary>
+			<div class="hs-deploy-grid">
+				<DeployCheck
+					bind:checked={deployment.shieldsUp}
+					name={$_('deploy.shieldsUp')}
+					help={$_('deploy.shieldsUpHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.generateQR}
+					name={$_('deploy.generateQR')}
+					help={$_('deploy.generateQRHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.reset}
+					name={$_('deploy.reset')}
+					help={$_('deploy.resetHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.operator}
+					name={$_('deploy.operator')}
+					help={$_('deploy.operatorHelp')}
+				>
+					<input id="deploy-operator-value" name="deploy-operator-value" type="text" class="input text-sm rounded-md" bind:value={deployment.operatorValue} />
+				</DeployCheck>
+				<DeployCheck
+					bind:checked={deployment.forceReauth}
+					name={$_('deploy.forceReauth')}
+					help={$_('deploy.forceReauthHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.sshServer}
+					name={$_('deploy.sshServer')}
+					help={$_('deploy.sshServerHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.unattended}
+					name={$_('deploy.unattended')}
+					help={$_('deploy.unattendedHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.advertiseExitNodeLocalAccess}
+					name={$_('deploy.allowLANAccess')}
+					help={$_('deploy.allowLANAccessHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.usePreAuthKey}
+					name={$_('deploy.preAuthKey')}
+					help={$_('deploy.preAuthKeyHelp')}
+				>
+					<div class="flex flex-col gap-2">
+						<select id="deploy-preauthkey-user" name="deploy-preauthkey-user" bind:value={deployment.preAuthKeyUser} class="input rounded-md">
+							<option value=""></option>
+							{#each App.users.value as user}
+								<option value={user.id}>{user.name}</option>
 							{/each}
 						</select>
+						{#if deployment.preAuthKeyUser}
+							<div transition:slide>
+								<select id="deploy-preauthkey-select" name="deploy-preauthkey-select" bind:value={deployment.preAuthKey} class="input rounded-md">
+									<option value="">
+										{App.preAuthKeys.value.filter(createFilter(deployment.preAuthKeyUser)).length} {$_('deploy.validKeys')}
+									</option>
+									{#each App.preAuthKeys.value.filter(createFilter(deployment.preAuthKeyUser)) as preAuthKey}
+										<option value={preAuthKey.key}>{preAuthKey.key}</option>
+									{/each}
+								</select>
+							</div>
+						{/if}
 					</div>
-				{/if}
+				</DeployCheck>
 			</div>
-		</DeployCheck>
-		<DeployCheck
-			bind:checked={deployment.unattended}
-			name={$_('deploy.unattended')}
-			help={$_('deploy.unattendedHelp')}
-		/>
-		<DeployCheck 
-			bind:checked={deployment.advertiseExitNodeLocalAccess}
-			name={$_('deploy.allowLANAccess')}
-			help={$_('deploy.allowLANAccessHelp')}
-		/>
+		</details>
 
-		</div>
-	</section>
-	<section class="hs-section">
-		<h2>{$_('deploy.advertise')}</h2>
-		<div class="hs-deploy-grid">
-		<DeployCheck
-			bind:checked={deployment.advertiseExitNode}
-			name={$_('deploy.advertiseExitNode')}
-			help={$_('deploy.advertiseExitNodeHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.advertiseTags}
-			name={$_('deploy.advertiseTags')}
-			help={$_('deploy.advertiseTagsHelp')}
-		>
-			<InputChip
-				name="advertiseTagsValues"
-				bind:value={deployment.advertiseTagsValues}
-				validation={isValidTag}
-				on:invalid={() => {
-					toastError($_('deploy.tagError'), ToastStore);
-				}}
-			/>
-		</DeployCheck>
-		<DeployCheck
-			bind:checked={deployment.advertiseRoutes}
-			name={$_('deploy.advertiseRoutes')}
-			help={$_('deploy.advertiseRoutesHelp')}
-		>
-			<InputChip
-				name="advertiseRoutesValues"
-				bind:value={deployment.advertiseRoutesValues}
-				validation={isValidCIDR}
-				on:invalid={() => {
-					toastError($_('deploy.cidrError'), ToastStore);
-				}}
-			/>
-		</DeployCheck>
+		<details class="hs-disclosure">
+			<summary>
+				<span>{$_('deploy.advertise')}</span>
+				{#if advertiseActiveCount > 0}<span class="hs-badge-accent">{advertiseActiveCount}</span>{/if}
+			</summary>
+			<div class="hs-deploy-grid">
+				<DeployCheck
+					bind:checked={deployment.advertiseExitNode}
+					name={$_('deploy.advertiseExitNode')}
+					help={$_('deploy.advertiseExitNodeHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.advertiseTags}
+					name={$_('deploy.advertiseTags')}
+					help={$_('deploy.advertiseTagsHelp')}
+				>
+					<InputChip
+						name="advertiseTagsValues"
+						bind:value={deployment.advertiseTagsValues}
+						validation={isValidTag}
+						on:invalid={() => {
+							toastError($_('deploy.tagError'), ToastStore);
+						}}
+					/>
+				</DeployCheck>
+				<DeployCheck
+					bind:checked={deployment.advertiseRoutes}
+					name={$_('deploy.advertiseRoutes')}
+					help={$_('deploy.advertiseRoutesHelp')}
+				>
+					<InputChip
+						name="advertiseRoutesValues"
+						bind:value={deployment.advertiseRoutesValues}
+						validation={isValidCIDR}
+						on:invalid={() => {
+							toastError($_('deploy.cidrError'), ToastStore);
+						}}
+					/>
+				</DeployCheck>
+			</div>
+		</details>
 
-		</div>
-	</section>
-	<section class="hs-section">
-		<h2>{$_('deploy.accept')}</h2>
-		<div class="hs-deploy-grid">
-		<DeployCheck
-			bind:checked={deployment.acceptDns}
-			name={$_('deploy.acceptDNS')}
-			help={$_('deploy.acceptDNSHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.acceptRoutes}
-			name={$_('deploy.acceptRoutes')}
-			help={$_('deploy.acceptRoutesHelp')}
-		/>
-		<DeployCheck
-			bind:checked={deployment.acceptExitNode}
-			name={$_('deploy.exitNode')}
-			help={$_('deploy.exitNodeHelp')}
-		>
-			<label class="label">
-				<select id="deploy-accept-exitnode" name="deploy-accept-exitnode" class="select" bind:value={deployment.acceptExitNodeValue}>
-					{#each App.nodes.value as node}
-						<option value={node.ipAddresses.filter((s) => /^\d+\.\d+\.\d+\.\d+$/.test(s))[0]}
-							>{node.givenName} ({node.name})</option
-						>
-					{/each}
-				</select>
-			</label>
-		</DeployCheck>
-		</div>
-	</section>
-	<button class="hs-btn hs-btn-primary" onclick={() => {
-		App.saveDeploymentDefaults(deployment)
-		toastSuccess($_('deploy.savedDefaults'), ToastStore)
-	}}>
-		{$_('deploy.saveDefaults')}
-	</button>
+		<details class="hs-disclosure">
+			<summary>
+				<span>{$_('deploy.accept')}</span>
+				{#if acceptActiveCount > 0}<span class="hs-badge-accent">{acceptActiveCount}</span>{/if}
+			</summary>
+			<div class="hs-deploy-grid">
+				<DeployCheck
+					bind:checked={deployment.acceptDns}
+					name={$_('deploy.acceptDNS')}
+					help={$_('deploy.acceptDNSHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.acceptRoutes}
+					name={$_('deploy.acceptRoutes')}
+					help={$_('deploy.acceptRoutesHelp')}
+				/>
+				<DeployCheck
+					bind:checked={deployment.acceptExitNode}
+					name={$_('deploy.exitNode')}
+					help={$_('deploy.exitNodeHelp')}
+				>
+					<label class="label">
+						<select id="deploy-accept-exitnode" name="deploy-accept-exitnode" class="select" bind:value={deployment.acceptExitNodeValue}>
+							{#each App.nodes.value as node}
+								<option value={primaryIpv4(node.ipAddresses)}>
+									{node.givenName} ({node.name})
+								</option>
+							{/each}
+						</select>
+					</label>
+				</DeployCheck>
+			</div>
+		</details>
 	</div>
 </Page>

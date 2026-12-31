@@ -45,8 +45,8 @@
 		type="button"
 		{disabled}
 		class="btn {approved
-			? 'text-success-700 dark:text-success-400'
-			: 'text-error-600 dark:text-error-400'} my-0 py-0 mx-0 px-0 text-start text-xl"
+			? 'hs-text-ok'
+			: 'hs-text-bad'} my-0 py-0 mx-0 px-0 text-start text-xl"
 		onclick={async () => {
 			loading = true;
 			try {

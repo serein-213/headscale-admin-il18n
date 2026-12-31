@@ -43,6 +43,10 @@ async function toApiResponse<T>(response: Response): Promise<T> {
 	}
 
 	if (response.status === 204) return undefined as T;
+	const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+	if (contentType.includes('yaml') || contentType.startsWith('text/')) {
+		return (await response.text()) as T;
+	}
 	const data = await response.json();
 	if (isApiError(data)) {
 		throw new Error(data.message);
@@ -100,7 +104,9 @@ async function supportsV0() {
 	const url = toUrl('/api/headscale/v0/version');
 	if (detected?.url === url) return detected.result;
 	const result = fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(async response => {
-		if (response.status === 404 || response.status === 405 || response.headers.get('content-type')?.includes('text/html')) return false;
+		// Headscale 0.30+ exposes /api/headscale/v0/version publicly.
+		// Older Headscale (e.g. v0.29.x) returns 401 for unknown /api/* paths.
+		if (response.status === 401 || response.status === 403 || response.status === 404 || response.status === 405 || response.headers.get('content-type')?.includes('text/html')) return false;
 		const info = await toApiResponse<{ version: string }>(response);
 		return typeof info.version === 'string';
 	});

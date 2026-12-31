@@ -3,7 +3,7 @@
 	import { apiPut } from '$lib/common/api/base';
 	import { triggerNodeClientUpdate } from '$lib/common/api';
 	import { getToastStore } from '@skeletonlabs/skeleton';
-	import { isOutdatedClientVersion, toastError, toastSuccess } from '$lib/common/funcs';
+	import { isOutdatedClientVersion, shortClientVersion, toastError, toastSuccess } from '$lib/common/funcs';
 	import { _ } from 'svelte-i18n';
 	import type { Node } from '$lib/common/types';
 	import CardListContainer from '../CardListContainer.svelte';
@@ -62,7 +62,7 @@
 	{#if node.approved !== undefined}
 		<div class="flex flex-wrap items-center justify-between gap-2 py-3">
 			<span class="flex flex-wrap items-center gap-2">
-				<span>{node.os || '—'} · <span class="hs-mono">{node.clientVersion || '—'}</span></span>
+				<span>{node.os || '—'} · <span class="hs-mono" title={node.clientVersion || ''}>{shortClientVersion(node.clientVersion) || '—'}</span></span>
 				{#if isOutdatedClientVersion(node.clientVersion)}
 					<span class="hs-badge-warn">{$_('cards.clientOutdated')}</span>
 				{/if}

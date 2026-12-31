@@ -11,9 +11,33 @@
 
 	let versionInfo = $state<ServerVersionInfo | null>(null);
 	let meInfo = $state<ServerMeInfo | null>(null);
-	let configData = $state<Record<string, unknown> | null>(null);
+	let configData = $state<string | Record<string, unknown> | null>(null);
 	let loadingConfig = $state(false);
 	let configError = $state('');
+
+	const identityLabel = $derived.by(() => {
+		if (!meInfo) return '—';
+		if (meInfo.principal?.user) {
+			return meInfo.principal.user.displayName || meInfo.principal.user.name || meInfo.principal.user.email || meInfo.principal.user.id || '—';
+		}
+		if (meInfo.credential?.client) {
+			return meInfo.credential.client.description || meInfo.credential.client.id || '—';
+		}
+		if (meInfo.credential?.id) {
+			return `${meInfo.credential.kind ?? 'credential'} #${meInfo.credential.id}`;
+		}
+		return meInfo.name || meInfo.id || meInfo.principal?.kind || '—';
+	});
+
+	const identityKind = $derived(meInfo?.credential?.kind || meInfo?.principal?.kind || meInfo?.type || '');
+	const identityScopes = $derived(meInfo?.authorization?.scopes ?? meInfo?.scopes ?? []);
+	const renderedConfig = $derived(
+		configData === null
+			? ''
+			: typeof configData === 'string'
+				? configData
+				: JSON.stringify(configData, null, 2),
+	);
 
 	onMount(async () => {
 		try {
@@ -51,13 +75,13 @@
 			{#if meInfo}
 				<dt>{$_('settings.identity')}</dt>
 				<dd>
-					<span class="hs-mono">{meInfo.name || meInfo.id || '—'}</span>
-					{#if meInfo.type}
-						<span class="hs-tag" style="margin-left: 6px;">{meInfo.type}</span>
+					<span class="hs-mono">{identityLabel}</span>
+					{#if identityKind}
+						<span class="hs-tag" style="margin-left: 6px;">{identityKind}</span>
 					{/if}
-					{#if meInfo.scopes?.length}
+					{#if identityScopes.length}
 						<div class="hs-tags" style="margin-top: 6px;">
-							{#each meInfo.scopes as scope}
+							{#each identityScopes as scope}
 								<span class="hs-tag">{scope}</span>
 							{/each}
 						</div>
@@ -73,8 +97,8 @@
 		{#if configError}
 			<p class="hs-sub" role="alert">{configError}</p>
 		{/if}
-		{#if configData}
-			<pre class="hs-pre-code hs-mono" style="padding: 12px 14px; overflow: auto; max-height: 280px; font-size: 12px;">{JSON.stringify(configData, null, 2)}</pre>
+		{#if renderedConfig}
+			<pre class="hs-pre-code hs-mono" style="padding: 12px 14px; overflow: auto; max-height: 320px; font-size: 12px;">{renderedConfig}</pre>
 		{/if}
 	</section>
 {/if}

@@ -171,7 +171,7 @@
 				</button>
 				<button
 					type="button"
-					class="btn variant-filled-primary"
+					class="hs-btn hs-btn-primary"
 					onclick={handleExport}
 					disabled={loading || selectedResources.size === 0}
 				>

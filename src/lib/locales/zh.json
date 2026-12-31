@@ -75,7 +75,9 @@
     "serverVersion": "服务端版本",
     "identity": "当前令牌身份",
     "serverConfig": "只读配置快照",
-    "showConfig": "加载配置"
+    "showConfig": "加载配置",
+    "currentKey": "当前使用",
+    "expiredKey": "已过期"
   },
   "common": {
     "close": "关闭",
@@ -275,7 +277,9 @@
     "exitNodeHelp": "将选中的节点作为出口节点使用",
     "validKeys": "个可用密钥",
     "tagError": "标签只能包含小写字母、数字、短横线或下划线",
-    "cidrError": "CIDR 格式无效"
+    "cidrError": "CIDR 格式无效",
+    "copyButton": "复制命令",
+    "copiedButton": "已复制"
   },
   "home": {
     "title": "首页",

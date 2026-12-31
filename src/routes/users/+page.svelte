@@ -3,6 +3,7 @@
 	import UserCreate from '$lib/cards/user/UserCreate.svelte';
 	import PageHeader from '$lib/page/PageHeader.svelte';
 	import ExportModal from '$lib/parts/ExportModal.svelte';
+	import StatusPill from '$lib/parts/StatusPill.svelte';
 	import Page from '$lib/page/Page.svelte';
 	import type { Direction, OnlineStatus } from '$lib/common/types';
 	import { getUserDisplay } from '$lib/common/types';
@@ -22,6 +23,7 @@
 	const usersSortedFiltered = $derived(
 		getSortedFilteredUsers(App.users.value, filterString, sortMethod, sortDirection, filterOnlineStatus)
 	);
+	const tagPreAuthKeys = $derived(App.preAuthKeys.value.filter((k) => k.user.id === 'tags'));
 
 	function toggle(method: string) {
 		if (method !== sortMethod) {
@@ -89,18 +91,28 @@
 					</thead>
 					<tbody>
 						{#each usersSortedFiltered as user}
-							<tr onclick={() => openDrawer(drawerStore, 'userDrawer-' + user.id, user)}>
+							<tr
+								tabindex="0"
+								onclick={() => openDrawer(drawerStore, 'userDrawer-' + user.id, user)}
+								onkeydown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') {
+										e.preventDefault();
+										openDrawer(drawerStore, 'userDrawer-' + user.id, user);
+									}
+								}}
+							>
 								<td>
 									<div class="hs-name">{getUserDisplay(user)}</div>
-									<div class="hs-sub">#{user.id}</div>
+									<div class="hs-sub">#{user.id}{#if user.email} <span class="hs-mobile-meta">· {user.email}</span>{/if}</div>
 								</td>
 								<td class="hs-col-wide">{user.email || '—'}</td>
-								<td class="hs-num hs-mono">{nodeCount(user.id)}</td>
+								<td class="hs-num hs-mono">{onlineCount(user.id)}/{nodeCount(user.id)}</td>
 								<td class="hs-col-wide hs-mono">{dateToStr(user.createdAt)}</td>
 								<td>
-									<span class="hs-pill {onlineCount(user.id) > 0 ? 'is-on' : 'is-off'}">
-										{onlineCount(user.id) > 0 ? $_('common.online') : $_('common.offline')}
-									</span>
+									<StatusPill
+										tone={onlineCount(user.id) > 0 ? 'ok' : 'bad'}
+										label={onlineCount(user.id) > 0 ? $_('common.online') : $_('common.offline')}
+									/>
 								</td>
 								<td class="hs-row-arrow-col" aria-hidden="true">
 									<span class="hs-row-arrow">›</span>
@@ -111,17 +123,20 @@
 				</table>
 			{/if}
 		</div>
-	</div>
-	{#if App.preAuthKeys.value.some(k => k.user.id === 'tags')}
-		<section class="hs-section">
-			<h2>{$_('users.preAuthKeys')} · {$_('common.tags')}</h2>
-			{#each App.preAuthKeys.value.filter(k => k.user.id === 'tags') as key (key.id)}
-				<div class="py-3">
-					<span class="hs-tag">{key.user.name}</span>
-					<UserListPreAuthKey preAuthKey={key} />
+
+		{#if tagPreAuthKeys.length > 0}
+			<section class="hs-section">
+				<h2>{$_('users.preAuthKeys')} · {$_('common.tags')}</h2>
+				<div class="grid gap-3">
+					{#each tagPreAuthKeys as key (key.id)}
+						<div class="hs-tag-key-row">
+							<span class="hs-tag">{key.user.name}</span>
+							<UserListPreAuthKey preAuthKey={key} />
+						</div>
+					{/each}
 				</div>
-			{/each}
-		</section>
-	{/if}
+			</section>
+		{/if}
+	</div>
 	<ExportModal bind:show={showExport} />
 </Page>

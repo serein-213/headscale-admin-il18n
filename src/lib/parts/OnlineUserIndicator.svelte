@@ -13,8 +13,8 @@
 
 	const color = $derived(
 		App.nodes.value.some((n) => n.online && n.user.id == user.id)
-		? 'text-success-600 dark:text-success-500'
-		: 'text-error-600 dark:text-error-500'
+		? 'hs-text-ok'
+		: 'hs-text-bad'
 	)
 </script>
 

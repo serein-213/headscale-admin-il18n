@@ -56,8 +56,8 @@ export function arraysEqual<T>(a: T[], b: T[]): boolean {
 
 const DurationInfiniteString = '0001-01-01T00:00:00Z';
 const DurationInfinite = new Date(DurationInfiniteString);
-const ExpirationColorFuture = 'text-success-800 dark:text-success-400';
-const ExpirationColorPast = 'text-error-600 dark:text-error-400';
+const ExpirationColorFuture = 'hs-text-ok';
+const ExpirationColorPast = 'hs-text-bad';
 
 export function isExpired(expiry: string): boolean {
 	const date = new Date(expiry ?? DurationInfiniteString);
@@ -215,7 +215,7 @@ export function toastSuccess(message: string, toastStore: ToastStore) {
 	message = DOMPurify.sanitize(message)
 	toastStore.trigger({
 		message,
-		background: 'variant-filled-success',
+		background: 'hs-toast hs-toast-ok',
 	});
 }
 
@@ -223,7 +223,7 @@ export function toastWarning(message: string, toastStore: ToastStore) {
 	message = DOMPurify.sanitize(message)
 	toastStore.trigger({
 		message,
-		background: 'variant-filled-warning',
+		background: 'hs-toast hs-toast-warn',
 	});
 }
 
@@ -237,7 +237,7 @@ export function toastError(message: string, toastStore: ToastStore, error?: Erro
 	}
 	toastStore.trigger({
 		message,
-		background: 'variant-filled-error',
+		background: 'hs-toast hs-toast-bad',
 	});
 }
 
@@ -515,4 +515,11 @@ export function isOutdatedClientVersion(version?: string, minMajor = 1, minMinor
 	const major = Number(match[1]);
 	const minor = Number(match[2]);
 	return major < minMajor || (major === minMajor && minor < minMinor);
+}
+
+
+export function shortClientVersion(version?: string): string {
+	if (!version) return '';
+	const match = version.match(/^v?(\d+\.\d+\.\d+)/);
+	return match ? match[1] : version;
 }

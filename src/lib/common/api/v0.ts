@@ -63,7 +63,7 @@ export async function requestV0(path: string, init: RequestInit, send: Send) {
 		case 'server':
 			if (id === 'version') return call('/version', 'GET');
 			if (id === 'me') return call('/me', 'GET');
-			if (id === 'config') return call('/config', 'GET');
+			if (id === 'config') return call('/config?docs=false', 'GET', undefined);
 			break;
 		case 'oauth-clients':
 			if (method === 'GET') return { oauthClients: await list('/oauth-clients', 'oauthClients') };

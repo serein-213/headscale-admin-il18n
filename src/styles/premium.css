@@ -102,6 +102,8 @@ body[data-theme] {
 	}
 }
 
+
+
 /* Tactile press & subtle enter motion */
 .hs-btn:active:not(:disabled),
 .hs-ghost-btn:active:not(:disabled),
@@ -555,5 +557,394 @@ body[data-theme] {
 		padding-top: 10px;
 		padding-bottom: 10px;
 		height: auto;
+	}
+}
+
+
+/* Real-data mobile overflow guards (long hostnames / build versions) */
+@media (max-width: 640px) {
+	.hs-main,
+	.hs-content,
+	.hs-page,
+	.hs-table-wrap {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.hs-table {
+		table-layout: auto;
+		width: 100%;
+	}
+	.hs-table .hs-name a {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+	.hs-meta-line .hs-nowrap {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.hs-copy-passthrough .hs-copy-glyph {
+		display: none;
+	}
+	.hs-copy-passthrough {
+		padding: 0;
+		margin: 0;
+		border: 0;
+		gap: 0;
+	}
+	.hs-row-arrow-col {
+		display: none;
+	}
+	.hs-table td.hs-row-arrow-col {
+		display: none;
+	}
+}
+
+
+/* Symmetric mobile margins & CSS Grid overflow fix */
+.hs-table-scroll {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.hs-home-grid > *,
+.hs-metric-row > *,
+.hs-page > * {
+	min-width: 0;
+}
+
+@media (max-width: 720px) {
+	html,
+	body {
+		overflow-x: hidden;
+	}
+	.hs-shell,
+	.hs-main,
+	.hs-content,
+	.hs-page,
+	.hs-home-grid,
+	.hs-panel,
+	.hs-metric-row,
+	.hs-status-line {
+		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	.hs-topbar {
+		padding: 0 12px;
+	}
+	.hs-content {
+		padding: 14px 12px 28px;
+	}
+}
+
+/* Deploy page polish: sticky command card, 3-col balanced grid, active check highlight */
+.hs-deploy-cmd-bar {
+	position: sticky;
+	top: -1px;
+	z-index: 5;
+	border: 1px solid var(--hs-line-strong);
+	border-radius: var(--hs-radius);
+	background: var(--hs-bg-elev);
+	overflow: hidden;
+	box-shadow: 0 8px 24px -18px rgba(0, 0, 0, 0.3);
+}
+
+.hs-deploy-cmd-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px 8px 16px;
+	border-bottom: 1px solid var(--hs-line);
+	background: var(--hs-bg-mute);
+}
+
+.hs-deploy-copy-btn {
+	min-height: 28px;
+	padding: 0 10px;
+	font-size: 12px;
+}
+
+.hs-deploy-copy-btn.is-copied {
+	border-color: color-mix(in srgb, var(--hs-ok) 45%, transparent);
+	background: var(--hs-ok-soft);
+	color: var(--hs-ok);
+}
+
+.hs-deploy-cmd-body {
+	display: block;
+	width: 100%;
+	padding: 14px 16px;
+	border: 0;
+	background: transparent;
+	color: var(--hs-fg);
+	text-align: left;
+	cursor: pointer;
+}
+
+.hs-deploy-cmd-body code {
+	font-family: var(--hs-mono);
+	font-size: 13px;
+	line-height: 1.55;
+	word-break: break-all;
+}
+
+.hs-deploy-warn {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 16px;
+	border-top: 1px solid color-mix(in srgb, var(--hs-warn) 28%, transparent);
+	background: var(--hs-warn-soft);
+	color: var(--hs-warn);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.hs-deploy-warn code {
+	font-family: var(--hs-mono);
+	font-size: 11.5px;
+}
+
+.hs-deploy-grid {
+	align-items: start;
+	gap: 10px;
+}
+
+@media (min-width: 1280px) {
+	.hs-deploy-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.hs-check {
+	padding: 12px 14px;
+	transition: border-color var(--hs-dur) var(--hs-ease), background-color var(--hs-dur) var(--hs-ease);
+}
+
+.hs-check:hover {
+	border-color: var(--hs-line-strong);
+}
+
+.hs-check:has(input[type="checkbox"]:checked) {
+	border-color: color-mix(in srgb, var(--hs-accent) 45%, var(--hs-line));
+	background: color-mix(in srgb, var(--hs-accent-soft) 55%, var(--hs-bg-elev));
+}
+
+.hs-page-head .hs-btn,
+.hs-deploy-copy-btn {
+	white-space: nowrap;
+	flex: none;
+}
+
+/* Home side column: never stretch vertically with tall node lists */
+.hs-home-grid {
+	align-items: start;
+}
+
+.hs-home-side {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+@media (min-width: 1024px) {
+	.hs-home-side {
+		position: sticky;
+		top: 0;
+	}
+}
+
+/* Prevent extreme horizontal stretching on 1920px/2560px ultrawide screens */
+.hs-page {
+	max-width: 1440px;
+	margin-inline: auto;
+}
+
+.hs-detail,
+.hs-settings {
+	align-items: start;
+}
+
+/* Settings HCI polish: comfortable readable form measure (no 1400px stretched inputs) */
+.hs-form-narrow {
+	max-width: 720px;
+}
+
+.hs-form-control {
+	max-width: 520px;
+	width: 100%;
+}
+
+.hs-form-label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--hs-muted);
+	margin-bottom: 6px;
+}
+
+.hs-settings-page {
+	max-width: 960px;
+}
+
+.hs-expand-cell {
+	height: auto !important;
+	padding: 12px 14px 16px !important;
+	background: var(--hs-bg);
+}
+
+.hs-expand-chevron {
+	transition: transform var(--hs-dur) var(--hs-ease), opacity var(--hs-dur) var(--hs-ease), color var(--hs-dur) var(--hs-ease);
+}
+
+.hs-expand-chevron.is-open {
+	transform: rotate(90deg);
+	opacity: 1;
+	color: var(--hs-accent);
+}
+
+.hs-tag-key-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--hs-line);
+	border-radius: 8px;
+	background: var(--hs-bg);
+}
+
+.hs-api-key-create {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+}
+
+.hs-api-key-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Consistent pointer & tabular rhythm across clickable rows */
+.hs-table tbody tr[tabindex] {
+	cursor: pointer;
+}
+
+
+/* Unified HCI / Design System colors for Toasts, semantic text & legacy Skeleton .table */
+.hs-text-ok { color: var(--hs-ok) !important; }
+.hs-text-warn { color: var(--hs-warn) !important; }
+.hs-text-bad { color: var(--hs-bad) !important; }
+
+.hs-toast {
+	background: var(--hs-bg-elev) !important;
+	color: var(--hs-fg) !important;
+	border: 1px solid var(--hs-line-strong) !important;
+	border-left-width: 4px !important;
+	border-radius: 10px !important;
+	box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.22) !important;
+	font-size: 13.5px !important;
+	font-weight: 500;
+	padding: 10px 12px 10px 14px !important;
+}
+
+.dark .hs-toast {
+	box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65) !important;
+}
+
+.hs-toast-ok {
+	border-left-color: var(--hs-ok) !important;
+}
+
+.hs-toast-warn {
+	border-left-color: var(--hs-warn) !important;
+}
+
+.hs-toast-bad {
+	border-left-color: var(--hs-bad) !important;
+}
+
+.hs-toast-dismiss {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 26px !important;
+	height: 26px !important;
+	padding: 0 !important;
+	border-radius: 6px !important;
+	border: 0 !important;
+	background: transparent !important;
+	color: var(--hs-muted) !important;
+	font-size: 16px !important;
+	line-height: 1 !important;
+	cursor: pointer !important;
+	transition: background-color var(--hs-dur) var(--hs-ease), color var(--hs-dur) var(--hs-ease);
+}
+
+.hs-toast-dismiss:hover {
+	background: var(--hs-bg-mute) !important;
+	color: var(--hs-fg) !important;
+}
+
+.hs-batch-bar {
+	background: var(--hs-bg-elev) !important;
+	color: var(--hs-fg) !important;
+	border: 1px solid var(--hs-line-strong) !important;
+	box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Override Skeleton default purple/blue table stripe colors (e.g. Settings API keys) */
+.table {
+	background-color: var(--hs-bg-elev) !important;
+	color: var(--hs-fg) !important;
+	border: 1px solid var(--hs-line) !important;
+	border-radius: var(--hs-radius) !important;
+}
+
+.table thead {
+	background-color: var(--hs-bg-mute) !important;
+	color: var(--hs-muted) !important;
+	border-bottom: 1px solid var(--hs-line) !important;
+}
+
+.table tbody tr {
+	background-color: var(--hs-bg-elev) !important;
+	border-bottom: 1px solid var(--hs-line) !important;
+}
+
+.table tbody tr:nth-child(even) {
+	background-color: var(--hs-bg-elev) !important;
+}
+
+.table tbody tr:hover {
+	background-color: var(--hs-bg-mute) !important;
+}
+
+
+/* Instant, reliable mobile tap targets on table rows */
+.hs-table tbody tr {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: var(--hs-accent-soft);
+}
+
+.hs-table tbody tr:active {
+	background: var(--hs-bg-mute);
+}
+
+@media (max-width: 640px) {
+	.hs-copy-passthrough {
+		cursor: inherit;
+		pointer-events: none;
+	}
+	.hs-copy-val:not(.hs-copy-passthrough) .hs-copy-glyph {
+		opacity: 0.8;
 	}
 }

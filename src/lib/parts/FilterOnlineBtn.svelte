@@ -15,7 +15,7 @@
 
 	const color = $derived(
 		status === "all" ? '' :
-		(status ==="online" ? 'text-success-600 dark:text-success-400' : 'text-error-500 dark:text-error-400')
+		(status ==="online" ? 'hs-text-ok' : 'hs-text-bad')
 	)
 </script>
 

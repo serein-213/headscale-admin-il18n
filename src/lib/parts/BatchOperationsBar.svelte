@@ -77,7 +77,7 @@
 
 {#if selectedNodesArray.length > 0}
 	<div class="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 animate-slide-up w-[calc(100%-2rem)] md:w-auto">
-		<div class="card variant-filled-primary shadow-xl px-3 md:px-5 py-3 md:py-3 flex items-center justify-between md:justify-start gap-2 md:gap-4">
+		<div class="card hs-batch-bar px-3 md:px-5 py-3 md:py-3 flex items-center justify-between md:justify-start gap-2 md:gap-4">
 			<div class="flex items-center gap-2 md:gap-4">
 				<span class="font-semibold whitespace-nowrap text-sm md:text-base">
 					{$_('common.selectedCount', { values: { count: selectedNodesArray.length } })}
@@ -87,7 +87,7 @@
 				
 				<button
 					type="button"
-					class="btn btn-sm variant-filled-surface"
+					class="hs-btn"
 					onclick={handleBatchSetTags}
 					title={$_('common.batchSetTags')}
 				>
@@ -97,7 +97,7 @@
 				
 				<button
 					type="button"
-					class="btn btn-sm variant-filled-error"
+					class="hs-btn hs-danger"
 					onclick={handleBatchDelete}
 					title={$_('common.batchDelete')}
 				>

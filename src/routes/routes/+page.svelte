@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PageHeader from '$lib/page/PageHeader.svelte';
 	import ExportModal from '$lib/parts/ExportModal.svelte';
+	import StatusPill from '$lib/parts/StatusPill.svelte';
 	import Page from '$lib/page/Page.svelte';
 	import RouteInfo from '$lib/cards/route/RouteInfo.svelte';
 	import type { OnlineStatus, Direction } from '$lib/common/types';
@@ -18,6 +19,10 @@
 	const nodesSortedFiltered = $derived(
 		getSortedFilteredNodes(App.nodes.value, filterString, sortMethod, sortDirection, filterOnlineStatus, true)
 	);
+
+	function toggleRow(id: string) {
+		openId = openId === id ? '' : id;
+	}
 </script>
 
 <Page>
@@ -44,31 +49,51 @@
 					<thead>
 						<tr>
 							<th>{$_('common.node')}</th>
-							<th>{$_('routes.advertised')}</th>
-							<th>{$_('routes.enabled')}</th>
+							<th class="hs-num">{$_('routes.advertised')}</th>
+							<th class="hs-num">{$_('routes.enabled')}</th>
 							<th>{$_('common.status')}</th>
+							<th class="hs-row-arrow-col" aria-hidden="true"></th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each nodesSortedFiltered as node}
-							<tr class:is-selected={openId === node.id} onclick={() => openId = openId === node.id ? '' : node.id}>
+							{@const hasPending = node.availableRoutes.length > node.approvedRoutes.length}
+							<tr
+								tabindex="0"
+								class:is-selected={openId === node.id}
+								aria-expanded={openId === node.id}
+								onclick={() => toggleRow(node.id)}
+								onkeydown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') {
+										e.preventDefault();
+										toggleRow(node.id);
+									}
+								}}
+							>
 								<td>
 									<div class="hs-name">
 										<span class="hs-dot {node.online ? 'is-on' : 'is-off'}"></span>
-										{node.givenName}
+										<span>{node.givenName}</span>
+										{#if hasPending}
+											<span class="hs-badge-warn">+{node.availableRoutes.length - node.approvedRoutes.length}</span>
+										{/if}
 									</div>
 								</td>
-								<td>{node.availableRoutes.length}</td>
-								<td>{node.approvedRoutes.length}</td>
+								<td class="hs-num hs-mono">{node.availableRoutes.length}</td>
+								<td class="hs-num hs-mono">{node.approvedRoutes.length}</td>
 								<td>
-									<span class="hs-pill {node.online ? 'is-on' : 'is-off'}">
-										{node.online ? $_('common.online') : $_('common.offline')}
-									</span>
+									<StatusPill
+										tone={node.online ? 'ok' : 'bad'}
+										label={node.online ? $_('common.online') : $_('common.offline')}
+									/>
+								</td>
+								<td class="hs-row-arrow-col" aria-hidden="true">
+									<span class="hs-row-arrow hs-expand-chevron" class:is-open={openId === node.id}>›</span>
 								</td>
 							</tr>
 							{#if openId === node.id}
 								<tr>
-									<td colspan="4" style="height: auto; padding: 12px 14px 16px;">
+									<td colspan="5" class="hs-expand-cell">
 										<RouteInfo {node} />
 									</td>
 								</tr>
